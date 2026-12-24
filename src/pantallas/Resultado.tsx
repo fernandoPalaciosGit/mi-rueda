@@ -4,14 +4,14 @@ import { concluir, type AreaConNota } from '../domain/conclusiones'
 import { MAX_PASO, type Registro } from '../domain/valoracion'
 import { Quesitos } from '../rueda/Quesitos'
 import { exportarRueda } from '../servicios/exportar'
-import { IconoVolver } from './iconos'
-import { useDeslizarAtras } from './useDeslizarAtras'
+import { Pagina } from './Pagina'
 import { useExportar } from './useExportar'
 
 interface Props {
   registro: Registro
   anterior?: Registro
   onPaso: (paso: string) => void
+  onEvolucion: () => void
   onVolver: () => void
   onNueva: () => void
   onBorrar: () => void
@@ -32,28 +32,28 @@ function Lista({ titulo, areas }: { titulo: string; areas: AreaConNota[] }) {
   )
 }
 
-export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBorrar }: Props) {
+export function Resultado({ registro, anterior, onPaso, onEvolucion, onVolver, onNueva, onBorrar }: Props) {
   const c = concluir(registro.notas)
   const { exportar, aviso } = useExportar()
   const ideas: readonly string[] = c.foco.pasos
   const propio = registro.paso && !ideas.includes(registro.paso) ? registro.paso : ''
   const motivos = AREAS.filter((a) => registro.motivos?.[a.id])
-  const atras = useDeslizarAtras(onVolver)
   const [confirmar, setConfirmar] = useState(false)
   return (
-    <main className="resultado" data-testid="resultado" {...atras}>
-      <header>
-        <button aria-label="Volver a la rueda" onClick={onVolver}>
-          <IconoVolver />
-        </button>
-        <span>Mi rueda de la vida</span>
-      </header>
+    <Pagina id="resultado" titulo="Mi rueda de la vida" volverA="Volver a la rueda" onVolver={onVolver}>
       <h1>{c.titular}</h1>
       <p>{c.lectura}</p>
       <svg viewBox="-190 -190 380 380" role="img" aria-label="Tu rueda de hoy con las ocho áreas">
         <Quesitos notas={registro.notas} R={188} r0={26} pos={-0.5} etiquetas="todas" anterior={anterior?.notas} />
       </svg>
-      {anterior && <p className="pie">La línea de puntos es tu rueda anterior.</p>}
+      {anterior && (
+        <>
+          <p className="pie">La línea de puntos es tu rueda anterior.</p>
+          <button className="secundario" onClick={onEvolucion}>
+            Ver cómo ha ido cambiando
+          </button>
+        </>
+      )}
       {c.piden.length > 0 && (
         <div className="listas">
           <Lista titulo="Te sostiene" areas={c.sostienen} />
@@ -121,6 +121,6 @@ export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBor
           Borrar mis datos
         </button>
       )}
-    </main>
+    </Pagina>
   )
 }

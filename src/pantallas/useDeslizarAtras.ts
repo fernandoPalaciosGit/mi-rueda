@@ -20,7 +20,7 @@ export function useDeslizarAtras(onVolver: () => void) {
   return {
     style: dx ? { transform: `translateX(${dx}px)` } : undefined,
     onPointerDown(e: PointerEvent) {
-      if (!e.isPrimary || e.pointerType === 'mouse' || (e.target as Element).closest('textarea')) return
+      if (!e.isPrimary || e.pointerType === 'mouse' || (e.target as Element).closest('textarea, [data-desliza]')) return
       gesto.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, activo: false }
     },
     onPointerMove(e: PointerEvent) {

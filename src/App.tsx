@@ -1,11 +1,13 @@
 import { App as Nativa } from '@capacitor/app'
 import { useCallback, useEffect, useState } from 'react'
-import { AREAS } from './data/areas'
-import { anotar, cerrar, elegirPaso, estaCompleta, nueva, puntuar, registroActual, registroAnterior, VACIO, type Datos } from './domain/valoracion'
+import { AREAS, type AreaId } from './data/areas'
+import { anotar, cerrar, elegirPaso, estaCompleta, nueva, puntuar, registroActual, registroAnterior, responderPaso, VACIO, type Datos } from './domain/valoracion'
 import { Completa } from './pantallas/Completa'
+import { Evolucion } from './pantallas/Evolucion'
 import { Motivo } from './pantallas/Motivo'
 import { Pendientes } from './pantallas/Pendientes'
 import { Puntuar } from './pantallas/Puntuar'
+import { RecorridoArea } from './pantallas/RecorridoArea'
 import { Resultado } from './pantallas/Resultado'
 import { Papel } from './pantallas/Papel'
 import { useExportar } from './pantallas/useExportar'
@@ -16,6 +18,7 @@ import { exportarEnBlanco, exportarRueda } from './servicios/exportar'
 export default function App() {
   const [datos, setDatos] = useState<Datos | null>(null)
   const [sel, setSel] = useState(0)
+  const [recorrida, setRecorrida] = useState<AreaId | null>(null)
   const { vista, abrir, volver, restaurar } = useVista()
   const [dialogo, setDialogo] = useState<'pendientes' | 'motivo' | 'papel' | null>(null)
   const { exportar, aviso } = useExportar()
@@ -24,7 +27,7 @@ export default function App() {
     almacen.leer().then(
       (d) => {
         setDatos(d)
-        if (d.actual !== null) restaurar('resultado')
+        if (d.actual !== null) restaurar()
       },
       () => setDatos(VACIO),
     )
@@ -36,7 +39,12 @@ export default function App() {
     if (datos) almacen.guardar(datos).catch(() => {})
   }, [datos])
 
-  // Botón Atrás de Android: las demás vistas vuelven a la selección; desde ella se sale.
+  // Entre llaves: en los navegadores nuevos scrollTo devuelve una promesa, y React la tomaría por la limpieza.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [vista])
+
+  // Botón Atrás de Android: retrocede una pantalla; desde la selección se sale.
   useEffect(() => {
     const oyente = Nativa.addListener('backButton', () => {
       if (dialogo) setDialogo(null)
@@ -49,12 +57,30 @@ export default function App() {
   if (!datos) return null
   const registro = registroActual(datos)
 
-  if (vista === 'resultado' && registro)
+  const { historial } = datos
+  const enEvolucion = vista === 'evolucion' || vista === 'recorrido'
+  if (enEvolucion && registro && historial.length > 1)
+    return vista === 'recorrido' && recorrida ? (
+      <RecorridoArea id={recorrida} historial={historial} onVolver={volver} />
+    ) : (
+      <Evolucion
+        historial={historial}
+        onArea={(id) => {
+          setRecorrida(id)
+          abrir('recorrido')
+        }}
+        onComoFue={(id, v) => cambiar((d) => responderPaso(d, id, v))}
+        onVolver={volver}
+      />
+    )
+
+  if ((vista === 'resultado' || enEvolucion) && registro)
     return (
       <Resultado
         registro={registro}
         anterior={registroAnterior(datos)}
         onPaso={(p) => cambiar((d) => elegirPaso(d, p))}
+        onEvolucion={() => abrir('evolucion')}
         onVolver={volver}
         onNueva={() => {
           cambiar(nueva)

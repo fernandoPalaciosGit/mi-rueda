@@ -9,6 +9,10 @@ export type Motivos = Partial<Record<AreaId, string>>
 export const MAX_MOTIVO = 140
 export const MAX_PASO = 100
 
+/** Cómo fue el paso que se eligió con una rueda. Se responde al compararla con otra posterior. */
+export const COMO_FUE = ['si', 'medias', 'no'] as const
+export type ComoFue = (typeof COMO_FUE)[number]
+
 export interface Registro {
   id: string
   /** Fecha ISO del momento en que se cerró la rueda por primera vez. */
@@ -16,6 +20,7 @@ export interface Registro {
   notas: NotasCompletas
   motivos?: Motivos
   paso?: string
+  comoFue?: ComoFue
 }
 
 export interface Datos {
@@ -56,6 +61,12 @@ export const nueva = (d: Datos): Datos => ({ ...d, borrador: {}, motivos: {}, ac
 export const elegirPaso = (d: Datos, paso: string): Datos => ({
   ...d,
   historial: d.historial.map((r) => (r.id === d.actual ? { ...r, paso: paso.slice(0, MAX_PASO) } : r)),
+})
+
+/** Repetir la misma respuesta la quita. */
+export const responderPaso = (d: Datos, id: string, valor: ComoFue): Datos => ({
+  ...d,
+  historial: d.historial.map((r) => (r.id === id ? { ...r, comoFue: r.comoFue === valor ? undefined : valor } : r)),
 })
 
 export const registroActual = (d: Datos) => d.historial.find((r) => r.id === d.actual)
@@ -99,7 +110,8 @@ export function leerDatos(texto: string | null): Datos {
     const historial = (Array.isArray(o.historial) ? o.historial : []).flatMap((r: Record<string, unknown> | null): Registro[] => {
       const notas = limpiar(r?.notas)
       if (!r || typeof r.id !== 'string' || typeof r.fecha !== 'string' || Number.isNaN(Date.parse(r.fecha)) || !estaCompleta(notas)) return []
-      return [{ id: r.id, fecha: r.fecha, notas, motivos: limpiarMotivos(r.motivos), ...(typeof r.paso === 'string' ? { paso: r.paso.slice(0, MAX_PASO) } : {}) }]
+      const comoFue = COMO_FUE.find((v) => v === r.comoFue)
+      return [{ id: r.id, fecha: r.fecha, notas, motivos: limpiarMotivos(r.motivos), ...(typeof r.paso === 'string' ? { paso: r.paso.slice(0, MAX_PASO) } : {}), ...(comoFue ? { comoFue } : {}) }]
     })
     const actual = historial.some((r) => r.id === o.actual) ? (o.actual as string) : null
     return { v: 1, borrador: limpiar(o.borrador), motivos: limpiarMotivos(o.motivos), actual, historial }

@@ -196,3 +196,47 @@ it('la hoja en blanco se pide desde el centro de la rueda', async () => {
   expect(exportarEnBlanco).toHaveBeenCalledOnce()
   expect(screen.queryByRole('dialog')).toBeNull()
 })
+
+const conHistorial = () => {
+  const r = (id: string, fecha: string, amistad: number, extra = {}) => ({ id, fecha, notas: { ...llena, amistad }, ...extra })
+  const historial = [
+    r('a', '2026-01-01T12:00', 3, { motivos: { amistad: 'Quedo poco' } }),
+    r('b', '2026-01-10T12:00', 4, { paso: 'Escribir a alguien' }),
+    r('c', '2026-01-20T12:00', 6, { motivos: { amistad: 'He quedado dos tardes' } }),
+  ]
+  localStorage.setItem('CapacitorStorage.mi-rueda', JSON.stringify({ v: 1, borrador: historial[2].notas, actual: 'c', historial }))
+}
+
+it('compara ruedas, revisa el paso y muestra el recorrido de un área', async () => {
+  conHistorial()
+  render(<App />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Ver cómo ha ido cambiando' }))
+  expect(titulo()).toBe('Amistad se ha movido')
+  await userEvent.click(screen.getByRole('button', { name: 'Lo hice' }))
+  expect(screen.getByRole('button', { name: 'Lo hice' })).toHaveAttribute('aria-pressed', 'true')
+  expect(JSON.parse(localStorage.getItem('CapacitorStorage.mi-rueda')!).historial[1].comoFue).toBe('si')
+  await userEvent.click(screen.getAllByRole('button', { pressed: false })[0])
+  await userEvent.click(screen.getByRole('button', { name: 'Amistad, de 3 a 6' }))
+  expect(titulo()).toBe('De 3 a 6 en 3 ruedas')
+  expect(screen.getByText('He quedado dos tardes')).toBeInTheDocument()
+})
+
+it('Atrás retrocede de una en una por las pantallas', async () => {
+  conHistorial()
+  render(<App />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Ver cómo ha ido cambiando' }))
+  await userEvent.click(screen.getByRole('button', { name: /^Amistad, de/ }))
+  history.back()
+  await screen.findByTestId('evolucion')
+  arrastrar(screen.getByTestId('evolucion'), 20, 300, 150, 10)
+  await screen.findByTestId('resultado')
+  await userEvent.click(screen.getByRole('button', { name: 'Volver a la rueda' }))
+  expect(titulo()).toBe('Familia')
+})
+
+it('con una sola rueda no hay nada que comparar', async () => {
+  terminada()
+  render(<App />)
+  await screen.findByTestId('resultado')
+  expect(screen.queryByRole('button', { name: 'Ver cómo ha ido cambiando' })).toBeNull()
+})

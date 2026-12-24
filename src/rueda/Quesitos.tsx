@@ -55,7 +55,7 @@ export function Quesitos({ notas, R, r0, pos, activa, nivel, pulso = 0, etiqueta
         )
       })}
       {anterior &&
-        quesitos.map(({ area, a, b }) => (
+        quesitos.filter(({ area }) => anterior[area.id]).map(({ area, a, b }) => (
           <path
             key={area.id}
             d={arco(radioNivel(anterior[area.id] ?? 0, r0, R), a + 2, b - 2)}

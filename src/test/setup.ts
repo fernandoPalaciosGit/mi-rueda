@@ -5,6 +5,8 @@ import { afterEach, beforeEach } from 'vitest'
 beforeEach(() => {
   localStorage.clear()
   history.replaceState(null, '')
+  // Como los navegadores nuevos, que devuelven una promesa.
+  window.scrollTo = (() => Promise.resolve()) as unknown as typeof window.scrollTo
   window.matchMedia ??= ((q: string) => ({ matches: true, media: q })) as unknown as typeof window.matchMedia
   globalThis.ResizeObserver ??= class {
     observe() {}
