@@ -35,6 +35,10 @@ Las reglas están en `src/rueda/gesto.ts` como funciones puras.
 
 No hay cuentas, servidor ni analítica. Las respuestas se guardan en el almacenamiento de la app. En Android quedan fuera de la copia de seguridad del sistema; en iOS pueden ir en la copia del dispositivo que haga cada persona.
 
+## Versión web
+
+La misma compilación (`pnpm build`) sirve como web estática en cualquier ruta. Es instalable desde el navegador y funciona sin conexión (`public/sw.js`). El código sigue en este repositorio privado; en línea solo se publica el contenido de `dist/`.
+
 ## Antes de publicar
 
 - Confirmar nombre y `appId` (`app.mirueda`): el identificador no se puede cambiar después.

@@ -17,7 +17,18 @@ async function entregar(nombre: string, pdf: import('jspdf').jsPDF) {
     }
     return
   }
-  const url = URL.createObjectURL(pdf.output('blob'))
+  const blob = pdf.output('blob')
+  // En el móvil, el menú de compartir es más útil que una descarga escondida en Archivos.
+  const datos = { files: [new File([blob], nombre, { type: 'application/pdf' })] }
+  if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.(datos)) {
+    try {
+      return await navigator.share(datos)
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return
+      // Si el navegador no deja compartir, se descarga.
+    }
+  }
+  const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
   a.download = nombre

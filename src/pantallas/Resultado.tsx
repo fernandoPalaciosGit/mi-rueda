@@ -73,7 +73,7 @@ export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBor
         {aviso}
       </div>
       <p className="pie">
-        Es una foto de hoy para hablar en terapia, no un diagnóstico. Tus respuestas se guardan solo en este dispositivo.
+        Es una foto de hoy para comentarla en el grupo, no un diagnóstico. Tus respuestas se guardan solo en este dispositivo.
       </p>
       {confirmar ? (
         <div className="confirmar" role="group" aria-label="Confirmar borrado">
