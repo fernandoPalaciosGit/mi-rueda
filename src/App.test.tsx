@@ -59,10 +59,12 @@ it('recorre la rueda, concluye, guarda y borra', async () => {
   await user.click(screen.getByRole('button', { name: 'Ver mi rueda' }))
   expect(titulo()).toBe('Tu rueda pide cuidado')
   await user.click(screen.getAllByRole('radio')[1])
+  await user.type(screen.getByRole('textbox', { name: 'Tu propio paso' }), 'Llamar a Luis')
+  expect(screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked)).toBe(false)
   unmount()
 
   render(<App />)
-  expect((await screen.findAllByRole('radio'))[1]).toBeChecked()
+  expect(await screen.findByRole('textbox', { name: 'Tu propio paso' })).toHaveValue('Llamar a Luis')
   await user.click(screen.getByRole('button', { name: 'Borrar mis datos' }))
   await user.click(screen.getByRole('button', { name: 'Sí, borrar' }))
   expect(titulo()).toBe('Familia')
@@ -139,4 +141,22 @@ it('avisa si la hoja no se puede crear', async () => {
   render(<App />)
   await userEvent.click(await screen.findByRole('button', { name: 'Exportar' }))
   expect(await screen.findByRole('alert')).toBeInTheDocument()
+})
+
+it('anota el porqué de una nota y lo lleva a la hoja', async () => {
+  guardar(llena)
+  render(<App />)
+  await userEvent.click(await screen.findByRole('button', { name: '¿Por qué un 5?' }))
+  await userEvent.type(screen.getByRole('textbox'), 'Hablamos poco')
+  await userEvent.click(screen.getByRole('button', { name: 'Listo' }))
+  expect(screen.getByRole('button', { name: 'Ver mi porqué' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Exportar' }))
+  expect(vi.mocked(exportarRueda).mock.calls[0][0].motivos).toEqual({ familia: 'Hablamos poco' })
+  await userEvent.click(screen.getByRole('button', { name: 'Ver mi rueda' }))
+  expect(screen.getByText('Hablamos poco')).toBeInTheDocument()
+})
+
+it('sin nota no se puede anotar un porqué', async () => {
+  render(<App />)
+  expect(await screen.findByRole('button', { name: '¿Por qué?' })).toBeDisabled()
 })

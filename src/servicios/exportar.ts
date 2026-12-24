@@ -36,8 +36,19 @@ async function entregar(nombre: string, pdf: import('jspdf').jsPDF) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-// El generador de PDF pesa: solo se carga al exportar.
-export const exportarRueda = async (r: Hoja, anterior?: Registro) =>
-  entregar(`mi-rueda-${r.fecha.slice(0, 10)}.pdf`, (await import('./hoja')).hojaRellena(r, anterior))
+/** El generador de PDF y sus letras pesan: solo se cargan al exportar. */
+async function preparar() {
+  const hoja = await import('./hoja')
+  // Si las letras no cargan, mejor una hoja más sosa que ninguna.
+  return { ...hoja, fuentes: await hoja.cargarFuentes().catch(() => undefined) }
+}
 
-export const exportarEnBlanco = async () => entregar('mi-rueda-en-blanco.pdf', (await import('./hoja')).hojaEnBlanco())
+export async function exportarRueda(r: Hoja, anterior?: Registro) {
+  const { hojaRellena, fuentes } = await preparar()
+  return entregar(`mi-rueda-${r.fecha.slice(0, 10)}.pdf`, hojaRellena(r, anterior, fuentes))
+}
+
+export async function exportarEnBlanco() {
+  const { hojaEnBlanco, fuentes } = await preparar()
+  return entregar('mi-rueda-en-blanco.pdf', hojaEnBlanco(fuentes))
+}

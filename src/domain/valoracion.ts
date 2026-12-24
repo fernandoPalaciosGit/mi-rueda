@@ -2,24 +2,32 @@ import { AREAS, type AreaId } from '../data/areas'
 
 export type Notas = Partial<Record<AreaId, number>>
 export type NotasCompletas = Record<AreaId, number>
+/** Por qué se ha puesto cada nota. Siempre opcional. */
+export type Motivos = Partial<Record<AreaId, string>>
+
+// Lo justo para que quepan en la hoja impresa.
+export const MAX_MOTIVO = 140
+export const MAX_PASO = 100
 
 export interface Registro {
   id: string
   /** Fecha ISO del momento en que se cerró la rueda por primera vez. */
   fecha: string
   notas: NotasCompletas
+  motivos?: Motivos
   paso?: string
 }
 
 export interface Datos {
   v: 1
   borrador: Notas
+  motivos: Motivos
   /** Registro que se está editando, si la rueda ya se había cerrado. */
   actual: string | null
   historial: Registro[]
 }
 
-export const VACIO: Datos = { v: 1, borrador: {}, actual: null, historial: [] }
+export const VACIO: Datos = { v: 1, borrador: {}, motivos: {}, actual: null, historial: [] }
 
 export const acotar = (n: number) => Math.max(1, Math.min(10, Math.round(n)))
 
@@ -30,19 +38,24 @@ export const puntuar = (d: Datos, id: AreaId, nota: number): Datos => ({
   borrador: { ...d.borrador, [id]: acotar(nota) },
 })
 
+export const anotar = (d: Datos, id: AreaId, motivo: string): Datos => ({
+  ...d,
+  motivos: { ...d.motivos, [id]: motivo.slice(0, MAX_MOTIVO) },
+})
+
 /** Guarda la rueda. Si se vuelve a cerrar la misma, actualiza su registro en vez de duplicarlo. */
 export function cerrar(d: Datos, id: string, fecha: string): Datos {
-  const notas = d.borrador
+  const { borrador: notas, motivos } = d
   if (!estaCompleta(notas)) return d
-  if (d.actual) return { ...d, historial: d.historial.map((r) => (r.id === d.actual ? { ...r, notas } : r)) }
-  return { ...d, actual: id, historial: [...d.historial, { id, fecha, notas }] }
+  if (d.actual) return { ...d, historial: d.historial.map((r) => (r.id === d.actual ? { ...r, notas, motivos } : r)) }
+  return { ...d, actual: id, historial: [...d.historial, { id, fecha, notas, motivos }] }
 }
 
-export const nueva = (d: Datos): Datos => ({ ...d, borrador: {}, actual: null })
+export const nueva = (d: Datos): Datos => ({ ...d, borrador: {}, motivos: {}, actual: null })
 
 export const elegirPaso = (d: Datos, paso: string): Datos => ({
   ...d,
-  historial: d.historial.map((r) => (r.id === d.actual ? { ...r, paso } : r)),
+  historial: d.historial.map((r) => (r.id === d.actual ? { ...r, paso: paso.slice(0, MAX_PASO) } : r)),
 })
 
 export const registroActual = (d: Datos) => d.historial.find((r) => r.id === d.actual)
@@ -67,6 +80,16 @@ const limpiar = (x: unknown): Notas => {
   return Object.fromEntries(AREAS.filter((a) => esNota(o[a.id])).map((a) => [a.id, o[a.id]])) as Notas
 }
 
+const limpiarMotivos = (x: unknown): Motivos => {
+  const o = (typeof x === 'object' && x !== null ? x : {}) as Record<string, unknown>
+  return Object.fromEntries(
+    AREAS.flatMap(({ id }) => {
+      const m = o[id]
+      return typeof m === 'string' && m ? [[id, m.slice(0, MAX_MOTIVO)]] : []
+    }),
+  )
+}
+
 /** Lee lo guardado sin fiarse de su forma: lo que no encaja se descarta. */
 export function leerDatos(texto: string | null): Datos {
   if (!texto) return VACIO
@@ -76,10 +99,10 @@ export function leerDatos(texto: string | null): Datos {
     const historial = (Array.isArray(o.historial) ? o.historial : []).flatMap((r: Record<string, unknown> | null): Registro[] => {
       const notas = limpiar(r?.notas)
       if (!r || typeof r.id !== 'string' || typeof r.fecha !== 'string' || Number.isNaN(Date.parse(r.fecha)) || !estaCompleta(notas)) return []
-      return [{ id: r.id, fecha: r.fecha, notas, ...(typeof r.paso === 'string' ? { paso: r.paso } : {}) }]
+      return [{ id: r.id, fecha: r.fecha, notas, motivos: limpiarMotivos(r.motivos), ...(typeof r.paso === 'string' ? { paso: r.paso.slice(0, MAX_PASO) } : {}) }]
     })
     const actual = historial.some((r) => r.id === o.actual) ? (o.actual as string) : null
-    return { v: 1, borrador: limpiar(o.borrador), actual, historial }
+    return { v: 1, borrador: limpiar(o.borrador), motivos: limpiarMotivos(o.motivos), actual, historial }
   } catch {
     return VACIO
   }

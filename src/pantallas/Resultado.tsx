@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { AREAS } from '../data/areas'
 import { concluir, type AreaConNota } from '../domain/conclusiones'
-import type { Registro } from '../domain/valoracion'
+import { MAX_PASO, type Registro } from '../domain/valoracion'
 import { Quesitos } from '../rueda/Quesitos'
 import { exportarEnBlanco, exportarRueda } from '../servicios/exportar'
 import { useExportar } from './useExportar'
@@ -32,6 +33,9 @@ function Lista({ titulo, areas }: { titulo: string; areas: AreaConNota[] }) {
 export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBorrar }: Props) {
   const c = concluir(registro.notas)
   const { exportar, aviso } = useExportar()
+  const ideas: readonly string[] = c.foco.pasos
+  const propio = registro.paso && !ideas.includes(registro.paso) ? registro.paso : ''
+  const motivos = AREAS.filter((a) => registro.motivos?.[a.id])
   const [confirmar, setConfirmar] = useState(false)
   return (
     <main className="resultado">
@@ -50,10 +54,33 @@ export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBor
           <Lista titulo="Pide atención" areas={c.piden} />
         </div>
       )}
+      {motivos.length > 0 && (
+        <section className="motivos">
+          <h2>Tus porqués</h2>
+          <dl>
+            {motivos.map((a) => (
+              <div key={a.id} style={{ borderColor: a.tonos[2] }}>
+                <dt>
+                  {a.nombre} {registro.notas[a.id]}
+                </dt>
+                <dd>{registro.motivos?.[a.id]}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       <fieldset>
         <legend>Un paso para esta semana</legend>
-        <p>Ideas para {c.foco.nombre}. Elige una y coméntala en el grupo.</p>
-        {c.foco.pasos.map((p) => (
+        <p>¿Qué haría falta para subir un punto en {c.foco.nombre}? Escríbelo tú o elige una idea.</p>
+        <textarea
+          rows={2}
+          aria-label="Tu propio paso"
+          placeholder="Mi paso es…"
+          maxLength={MAX_PASO}
+          value={propio}
+          onChange={(e) => onPaso(e.target.value)}
+        />
+        {ideas.map((p) => (
           <label key={p}>
             <input type="radio" name="paso" checked={registro.paso === p} onChange={() => onPaso(p)} />
             {p}
@@ -64,6 +91,7 @@ export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBor
         <button className="principal" onClick={() => exportar(exportarRueda(registro, anterior))}>
           Exportar para el grupo
         </button>
+        {motivos.length > 0 && <p className="pie">La hoja incluye tus porqués.</p>}
         <button className="secundario" onClick={() => exportar(exportarEnBlanco())}>
           Hoja en blanco para imprimir
         </button>

@@ -14,6 +14,8 @@ interface Props {
   sel: number
   onSel: (i: number) => void
   onNota: (id: AreaId, nota: number) => void
+  motivo?: string
+  onMotivo: () => void
   onTerminar: () => void
   onCompleta: () => void
   onExportar: () => void
@@ -36,7 +38,7 @@ interface Gesto {
 
 const R0 = 48
 
-export function Puntuar({ notas, sel, onSel, onNota, onTerminar, onCompleta, onExportar, aviso }: Props) {
+export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTerminar, onCompleta, onExportar, aviso }: Props) {
   const zona = useRef<HTMLDivElement>(null)
   const escena = useRef<HTMLDivElement>(null)
   const gesto = useRef<Gesto | null>(null)
@@ -238,6 +240,9 @@ export function Puntuar({ notas, sel, onSel, onNota, onTerminar, onCompleta, onE
       {/* Fuera de la zona táctil: ni el gesto pulsa el botón ni el botón frena el gesto. */}
       <footer>
         {aviso}
+        <button className="secundario" disabled={!nota} onClick={onMotivo}>
+          {motivo ? 'Ver mi porqué' : nota ? `¿Por qué un ${nota}?` : '¿Por qué?'}
+        </button>
         <button className="principal" onClick={() => (completa ? onTerminar() : ir(siguienteVacia(notas, sel)))}>
           {completa ? 'Ver mi rueda' : 'Siguiente'}
         </button>

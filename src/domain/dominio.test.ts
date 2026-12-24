@@ -3,7 +3,7 @@ import { AREAS } from '../data/areas'
 import { hojaEnBlanco, hojaRellena } from '../servicios/hoja'
 import { patron } from '../servicios/vibracion'
 import { concluir } from './conclusiones'
-import { cerrar, elegirPaso, leerDatos, nueva, puntuar, registroAnterior, siguienteVacia, VACIO, type Datos, type NotasCompletas } from './valoracion'
+import { anotar, cerrar, MAX_MOTIVO, elegirPaso, leerDatos, nueva, puntuar, registroAnterior, siguienteVacia, VACIO, type Datos, type NotasCompletas } from './valoracion'
 
 const notas = (...n: number[]) => Object.fromEntries(AREAS.map((a, i) => [a.id, n[i] ?? n[0]])) as NotasCompletas
 const con = (n: NotasCompletas): Datos => ({ ...VACIO, borrador: n })
@@ -28,6 +28,16 @@ describe('valoración', () => {
     const d2 = cerrar({ ...d1, borrador: notas(6) }, 'b', '2026-02-01')
     expect(registroAnterior(d2)?.id).toBe('a')
   })
+  it('guarda los porqués con la rueda y los vacía al empezar otra', () => {
+    const d = cerrar(anotar(con(notas(5)), 'ocio', 'x'.repeat(200)), 'a', '2026-01-01')
+    expect(d.historial[0].motivos?.ocio).toHaveLength(MAX_MOTIVO)
+    expect(leerDatos(JSON.stringify(d))).toEqual(d)
+    expect(nueva(d).motivos).toEqual({})
+  })
+  it('lee las ruedas guardadas antes de que hubiera porqués', () => {
+    const vieja = { v: 1, borrador: notas(5), actual: 'a', historial: [{ id: 'a', fecha: '2026-01-01', notas: notas(5) }] }
+    expect(leerDatos(JSON.stringify(vieja)).historial).toHaveLength(1)
+  })
   it('salta a la siguiente área sin puntuar dando la vuelta', () => {
     expect(siguienteVacia({ dinero: 3, familia: 4 }, 6)).toBe(1)
   })
@@ -35,7 +45,7 @@ describe('valoración', () => {
     expect(leerDatos('{mal')).toEqual(VACIO)
     expect(leerDatos('null')).toEqual(VACIO)
     const raro = { v: 1, borrador: { ocio: 99, familia: 3, otra: 2 }, actual: 'x', historial: [null, { id: 'x', fecha: 'no', notas: notas(5) }] }
-    expect(leerDatos(JSON.stringify(raro))).toEqual({ v: 1, borrador: { familia: 3 }, actual: null, historial: [] })
+    expect(leerDatos(JSON.stringify(raro))).toEqual({ v: 1, borrador: { familia: 3 }, motivos: {}, actual: null, historial: [] })
   })
 })
 
