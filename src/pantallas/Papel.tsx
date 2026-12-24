@@ -1,8 +1,8 @@
 import { Dialogo } from './Dialogo'
 
 export const Papel = ({ onDescargar, onCerrar }: { onDescargar: () => void; onCerrar: () => void }) => (
-  <Dialogo titulo="Tu rueda, también en papel" onCerrar={onCerrar}>
-    <p>Una hoja para colorear a mano, a tu ritmo o con el grupo. Puedes imprimirla y hacer las copias que quieras.</p>
+  <Dialogo titulo="La rueda de la vida, en papel" onCerrar={onCerrar}>
+    <p>Un ejercicio para ver de un vistazo cómo estás en cada parte de tu vida. Imprímela, coloréala a tu ritmo y llévala al grupo.</p>
     <button className="principal" autoFocus onClick={onDescargar}>
       Descargar la hoja
     </button>

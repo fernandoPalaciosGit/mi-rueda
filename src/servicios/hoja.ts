@@ -121,10 +121,11 @@ function renglones({ pdf, letra }: Lienzo, titulo: string, y: number, n: number,
 /** Hoja A4 sin puntuar, pensada para fotocopiar y colorear en grupo. */
 export function hojaEnBlanco(fuentes?: Fuentes) {
   const l = lienzo(fuentes)
-  cabecera(l, '¿Cómo está mi rueda hoy?', 'Fecha: ____ / ____ / ______')
-  l.letra(11).text('Párate un momento en cada parte de tu vida y coloréala desde el centro hasta donde sientas que estás. No hay ruedas perfectas: esta es la tuya, y es un buen sitio para empezar a hablar.', MARGEN, 38, { maxWidth: ANCHO })
-  rueda(l, 105, 113, 58)
-  let y = renglones(l, 'Lo que me sostiene', 192, 2, AREAS[7].tonos[2])
+  cabecera(l, 'La rueda de la vida', 'Fecha: ____ / ____ / ______')
+  l.letra(13, 'bold').text('¿Cómo está tu rueda hoy?', MARGEN, 38)
+  l.letra(11).text('Párate un momento en cada parte de tu vida y coloréala desde el centro hasta donde sientas que estás. No hay ruedas perfectas: esta es la tuya, y es un buen sitio para empezar a hablar.', MARGEN, 44, { maxWidth: ANCHO })
+  rueda(l, 105, 118, 58)
+  let y = renglones(l, 'Lo que me sostiene', 196, 2, AREAS[7].tonos[2])
   y = renglones(l, 'El área que pide atención, y por qué', y, 2, AREAS[1].tonos[2])
   renglones(l, 'Un paso pequeño para esta semana', y, 2, AREAS[4].tonos[2])
   return l.pdf
@@ -134,7 +135,7 @@ export function hojaEnBlanco(fuentes?: Fuentes) {
 export function hojaRellena(r: Hoja, anterior?: Registro, fuentes?: Fuentes) {
   const l = lienzo(fuentes)
   const { pdf, letra, partir } = l
-  cabecera(l, 'Así está mi rueda hoy', fechaLarga(r.fecha))
+  cabecera(l, 'Mi rueda de la vida', fechaLarga(r.fecha))
   rueda(l, 105, 87, 46, r.notas)
 
   const x = MARGEN + 56
