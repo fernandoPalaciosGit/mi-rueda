@@ -3,22 +3,31 @@ import { AREAS, TOTAL } from '../data/areas'
 import type { Notas } from '../domain/valoracion'
 import { Quesitos } from '../rueda/Quesitos'
 import { usePellizco } from '../rueda/usePellizco'
+import { IconoVolver } from './iconos'
+import { useDeslizarAtras } from './useDeslizarAtras'
 
 interface Props {
   notas: Notas
+  /** Ruedas ya cerradas. Para comparar hacen falta dos. */
+  guardadas: number
+  onEvolucion: () => void
   onVolver: () => void
   onExportar: () => void
   aviso: ReactNode
 }
 
 /** La rueda entera, solo para mirarla: ni gira ni puntúa. */
-export function Completa({ notas, onVolver, onExportar, aviso }: Props) {
+export function Completa({ notas, guardadas, onEvolucion, onVolver, onExportar, aviso }: Props) {
   const pellizcar = usePellizco('separar', onVolver)
+  const atras = useDeslizarAtras(onVolver)
   const hechas = AREAS.filter((a) => notas[a.id])
   const resumen = hechas.map((a) => `${a.nombre} ${notas[a.id]}`).join(', ') || 'Ninguna área puntuada'
   return (
-    <main className="completa" data-testid="completa" {...pellizcar}>
+    <main className="completa" data-testid="completa" {...pellizcar} {...atras}>
       <header>
+        <button className="volver" aria-label="Volver a la rueda" onClick={onVolver}>
+          <IconoVolver />
+        </button>
         <h1>Mi rueda de la vida</h1>
         <p>{hechas.length === TOTAL ? 'Todas las áreas puntuadas' : `${hechas.length} de ${TOTAL} áreas puntuadas`}</p>
       </header>
@@ -32,9 +41,15 @@ export function Completa({ notas, onVolver, onExportar, aviso }: Props) {
         <button className="principal" onClick={onExportar}>
           Exportar
         </button>
-        <button className="secundario" onClick={onVolver}>
-          Seguir puntuando
-        </button>
+        {guardadas > 1 ? (
+          <button className="secundario" onClick={onEvolucion}>
+            Ver cómo ha ido cambiando
+          </button>
+        ) : (
+          <p className="pie">
+            {guardadas ? 'Ya tienes una rueda guardada. Con la siguiente' : 'Cuando termines dos ruedas'}, aquí verás cómo ha ido cambiando.
+          </p>
+        )}
       </footer>
     </main>
   )

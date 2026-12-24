@@ -3,10 +3,11 @@ import { AREAS, TOTAL, type AreaId } from '../data/areas'
 import { estaCompleta, siguienteVacia, type Notas } from '../domain/valoracion'
 import { decidir, dentro, nivelEn, pasosAlSoltar, polar, PX_POR_AREA, type Intencion, type Medidas } from '../rueda/gesto'
 import { distancia, modulo } from '../rueda/geometria'
+import { Miniatura } from '../rueda/Miniatura'
 import { Quesitos } from '../rueda/Quesitos'
 import { useGiro } from '../rueda/useGiro'
 import { usePellizco } from '../rueda/usePellizco'
-import { IconoExportar, IconoHoja, IconoRueda } from './iconos'
+import { IconoExportar, IconoHoja } from './iconos'
 import { vibrar, vibrarCasilla } from '../servicios/vibracion'
 
 interface Props {
@@ -172,7 +173,7 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
         <header>
           <div className="barra">
             <button aria-label="Ver la rueda completa" onClick={onCompleta}>
-              <IconoRueda />
+              <Miniatura notas={notas} />
             </button>
             <button aria-label="Exportar" onClick={onExportar}>
               <IconoExportar />
@@ -247,9 +248,16 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
         <button className="secundario" disabled={!nota} onClick={onMotivo}>
           {motivo ? 'Ver mi porqué' : nota ? `¿Por qué un ${nota}?` : '¿Por qué?'}
         </button>
-        <button className="principal" onClick={() => (completa ? onTerminar() : ir(siguienteVacia(notas, sel)))}>
-          {completa ? 'Ver mi rueda' : 'Siguiente'}
-        </button>
+        {completa ? (
+          <button key="ver" className="principal ver" onClick={onTerminar}>
+            <Miniatura notas={notas} />
+            Ver mi rueda
+          </button>
+        ) : (
+          <button key="siguiente" className="principal" onClick={() => ir(siguienteVacia(notas, sel))}>
+            Siguiente
+          </button>
+        )}
       </footer>
     </main>
   )

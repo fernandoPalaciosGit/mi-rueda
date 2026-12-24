@@ -27,7 +27,7 @@ export default function App() {
     almacen.leer().then(
       (d) => {
         setDatos(d)
-        if (d.actual !== null) restaurar()
+        restaurar(d.actual !== null)
       },
       () => setDatos(VACIO),
     )
@@ -59,7 +59,7 @@ export default function App() {
 
   const { historial } = datos
   const enEvolucion = vista === 'evolucion' || vista === 'recorrido'
-  if (enEvolucion && registro && historial.length > 1)
+  if (enEvolucion && historial.length > 1)
     return vista === 'recorrido' && recorrida ? (
       <RecorridoArea id={recorrida} historial={historial} onVolver={volver} />
     ) : (
@@ -138,7 +138,7 @@ export default function App() {
     ) : null
 
   if (vista === 'completa')
-    return <Completa notas={datos.borrador} onVolver={volver} onExportar={exportarBorrador} aviso={<>{aviso}{modal}</>} />
+    return <Completa notas={datos.borrador} guardadas={historial.length} onEvolucion={() => abrir('evolucion')} onVolver={volver} onExportar={exportarBorrador} aviso={<>{aviso}{modal}</>} />
   return (
     <Puntuar
       onCompleta={() => abrir('completa')}

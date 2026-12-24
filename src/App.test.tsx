@@ -240,3 +240,25 @@ it('con una sola rueda no hay nada que comparar', async () => {
   await screen.findByTestId('resultado')
   expect(screen.queryByRole('button', { name: 'Ver cómo ha ido cambiando' })).toBeNull()
 })
+
+it('desde la rueda entera se ven los cambios, aunque la nueva esté a medias, y se vuelve a ella', async () => {
+  conHistorial()
+  const d = JSON.parse(localStorage.getItem('CapacitorStorage.mi-rueda')!)
+  localStorage.setItem('CapacitorStorage.mi-rueda', JSON.stringify({ ...d, borrador: {}, actual: null }))
+  render(<App />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Ver la rueda completa' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Ver cómo ha ido cambiando' }))
+  expect(titulo()).toBe('Amistad se ha movido')
+  await userEvent.click(screen.getByRole('button', { name: 'Volver' }))
+  await vi.waitFor(() => expect(history.state).toMatchObject({ vista: 'completa' }))
+  arrastrar(screen.getByTestId('completa'), 20, 300, 150, 10)
+  expect(titulo()).toBe('Familia')
+})
+
+it('sin dos ruedas cerradas, la rueda entera explica cuándo se podrán comparar', async () => {
+  render(<App />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Ver la rueda completa' }))
+  expect(screen.getByText(/Cuando termines dos ruedas/)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Volver a la rueda' }))
+  expect(titulo()).toBe('Familia')
+})

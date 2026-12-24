@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 export type Vista = 'puntuar' | 'completa' | 'resultado' | 'evolucion' | 'recorrido'
 
+/** A dónde se vuelve si no consta desde dónde se abrió. */
 const MADRE: Record<Vista, Vista> = {
   puntuar: 'puntuar',
   completa: 'puntuar',
@@ -10,10 +11,11 @@ const MADRE: Record<Vista, Vista> = {
   recorrido: 'evolucion',
 }
 
-const guardada = () => {
-  const v = (history.state as { vista?: string } | null)?.vista
+const leer = (campo: 'vista' | 'desde') => {
+  const v = (history.state as Record<string, string> | null)?.[campo]
   return v && v in MADRE ? (v as Vista) : undefined
 }
+const guardada = () => leer('vista')
 
 /**
  * La selección es la pantalla base; cada una de las demás ocupa una entrada del historial.
@@ -37,14 +39,14 @@ export function useVista() {
     return () => window.removeEventListener('pointerup', entrar, { capture: true })
   }, [vista])
   const abrir = useCallback((v: Exclude<Vista, 'puntuar'>) => {
-    history.pushState({ vista: v }, '')
+    history.pushState({ vista: v, desde: vista }, '')
     setVista(v)
-  }, [])
+  }, [vista])
   const volver = useCallback(() => {
-    setVista((v) => MADRE[v])
+    setVista((v) => leer('desde') ?? MADRE[v])
     if (guardada()) history.back()
   }, [])
-  /** Al cargar con una rueda terminada: la pantalla en la que se estaba o, si no se sabe, el resumen. */
-  const restaurar = useCallback(() => setVista(guardada() ?? 'resultado'), [])
+  /** Al cargar: la pantalla en la que se estaba o, si no se sabe y hay una rueda terminada, su resumen. */
+  const restaurar = useCallback((terminada: boolean) => setVista(guardada() ?? (terminada ? 'resultado' : 'puntuar')), [])
   return { vista, abrir, volver, restaurar }
 }

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { AREAS, type AreaId } from '../data/areas'
+import type { AreaId } from '../data/areas'
 import { comparar, etiquetar, notasDe, type Cambio } from '../domain/evolucion'
-import { COMO_FUE, type ComoFue, type NotasCompletas, type Registro } from '../domain/valoracion'
-import { corona } from '../rueda/geometria'
+import { COMO_FUE, type ComoFue, type Registro } from '../domain/valoracion'
+import { Miniatura } from '../rueda/Miniatura'
 import { Quesitos } from '../rueda/Quesitos'
 import { Pagina } from './Pagina'
 
@@ -17,22 +17,6 @@ const RESPUESTAS: Record<ComoFue, { texto: string; eco: string }> = {
   si: { texto: 'Lo hice', eco: '¿Qué te ayudó a hacerlo? Puede servirte para el siguiente.' },
   medias: { texto: 'A medias', eco: 'Algo has empezado. ¿Qué haría falta para el resto?' },
   no: { texto: 'No salió', eco: 'A veces el paso era demasiado grande. ¿Cuál sería uno más pequeño?' },
-}
-
-function Miniatura({ notas }: { notas: NotasCompletas }) {
-  return (
-    <svg viewBox="-51 -51 102 102" aria-hidden="true">
-      {AREAS.map((a, i) => {
-        const desde = -90 + i * 45
-        return (
-          <g key={a.id}>
-            <path d={corona(0, 50, desde, desde + 45)} fill={a.tonos[1]} stroke="#fff" />
-            <path d={corona(0, notas[a.id] * 5, desde, desde + 45)} fill={a.tonos[2]} />
-          </g>
-        )
-      })}
-    </svg>
-  )
 }
 
 function Fila({ cambio: { area, antes, ahora }, onArea }: { cambio: Cambio; onArea: (id: AreaId) => void }) {
@@ -63,7 +47,7 @@ export function Evolucion({ historial, onArea, onComoFue, onVolver }: Props) {
     if (tira.current) tira.current.scrollLeft = tira.current.scrollWidth
   }, [])
   return (
-    <Pagina id="evolucion" titulo="Cómo ha ido cambiando" volverA="Volver al resumen" onVolver={onVolver}>
+    <Pagina id="evolucion" titulo="Cómo ha ido cambiando" volverA="Volver" onVolver={onVolver}>
       <h1>{c.titular}</h1>
       <p>
         Del {fechas.get(antes.id)} al {fechas.get(ahora.id)}.
