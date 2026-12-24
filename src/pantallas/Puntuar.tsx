@@ -1,0 +1,203 @@
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { AREAS, TOTAL, type AreaId } from '../data/areas'
+import { estaCompleta, siguienteVacia, type Notas } from '../domain/valoracion'
+import { decidir, dentro, nivelEn, pasosAlSoltar, polar, PX_POR_AREA, type Intencion, type Medidas } from '../rueda/gesto'
+import { modulo } from '../rueda/geometria'
+import { Quesitos } from '../rueda/Quesitos'
+import { useGiro } from '../rueda/useGiro'
+import { vibrar } from '../servicios/vibracion'
+
+interface Props {
+  notas: Notas
+  sel: number
+  onSel: (i: number) => void
+  onNota: (id: AreaId, nota: number) => void
+  onTerminar: () => void
+}
+
+interface Gesto {
+  puntero: number
+  x: number
+  y: number
+  r: number
+  salto: number
+  sel: number
+  intencion: Intencion | null
+  enBoton: boolean
+  ultimaX: number
+  ultimoT: number
+  velocidad: number
+}
+
+const R0 = 48
+
+export function Puntuar({ notas, sel, onSel, onNota, onTerminar }: Props) {
+  const zona = useRef<HTMLDivElement>(null)
+  const escena = useRef<HTMLDivElement>(null)
+  const gesto = useRef<Gesto | null>(null)
+  const [tam, setTam] = useState({ w: 390, h: 480 })
+  const { pos, pulso, mover, soltar, latir } = useGiro(sel)
+
+  useLayoutEffect(() => {
+    const el = escena.current!
+    const medir = () => el.clientWidth && setTam({ w: el.clientWidth, h: el.clientHeight })
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const R = Math.max(120, Math.min(tam.h - 64, tam.w * 1.12))
+  const area = AREAS[sel]
+  const nota = notas[area.id]
+  const completa = estaCompleta(notas)
+  const previa = AREAS[modulo(sel - 1, TOTAL)]
+  const proxima = AREAS[modulo(sel + 1, TOTAL)]
+
+  const poner = (n: number) => {
+    const v = Math.max(1, Math.min(10, n))
+    if (v === nota) return
+    onNota(area.id, v)
+    vibrar(v)
+    latir()
+  }
+  const ir = (i: number) => onSel(modulo(i, TOTAL))
+
+  /** La rueda asoma por abajo: su centro coincide con el borde inferior de la escena. */
+  const situar = (e: PointerEvent) => {
+    const z = zona.current!.getBoundingClientRect()
+    const s = escena.current!.getBoundingClientRect()
+    const m: Medidas = { cx: s.left - z.left + s.width / 2, cy: s.bottom - z.top, R, r0: R0 }
+    return { m, ...polar(e.clientX - z.left, e.clientY - z.top, m, TOTAL) }
+  }
+
+  const bajar = (e: PointerEvent) => {
+    if (gesto.current || e.button) return
+    const { r, salto } = situar(e)
+    gesto.current = {
+      puntero: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      r,
+      salto,
+      sel,
+      intencion: null,
+      enBoton: (e.target as Element).closest('button') !== null,
+      ultimaX: e.clientX,
+      ultimoT: e.timeStamp,
+      velocidad: 0,
+    }
+  }
+
+  const arrastrar = (e: PointerEvent) => {
+    const g = gesto.current
+    if (!g || g.puntero !== e.pointerId) return
+    const dx = e.clientX - g.x
+    const { m, r } = situar(e)
+    if (!g.intencion) {
+      g.intencion = decidir(dx, e.clientY - g.y, !g.enBoton && g.salto === 0 && dentro(g.r, m))
+      if (!g.intencion) return
+      zona.current!.setPointerCapture?.(e.pointerId)
+    }
+    const dt = e.timeStamp - g.ultimoT
+    if (dt > 0) g.velocidad = (e.clientX - g.ultimaX) / dt
+    g.ultimaX = e.clientX
+    g.ultimoT = e.timeStamp
+    if (g.intencion === 'girar') mover(g.sel - dx / PX_POR_AREA)
+    if (g.intencion === 'puntuar') poner(nivelEn(r, m))
+  }
+
+  const levantar = (e: PointerEvent) => {
+    const g = gesto.current
+    if (!g || g.puntero !== e.pointerId) return
+    gesto.current = null
+    const cancelado = e.type === 'pointercancel'
+    if (g.intencion === 'girar') {
+      const reciente = e.timeStamp - g.ultimoT < 80
+      if (!cancelado) ir(g.sel + pasosAlSoltar(e.clientX - g.x, reciente ? g.velocidad : 0))
+      soltar()
+      return
+    }
+    if (g.intencion || g.enBoton || cancelado) return
+    const { m } = situar(e)
+    if (!dentro(g.r, m)) return
+    if (g.salto === 0) poner(nivelEn(g.r, m))
+    else ir(sel + g.salto)
+  }
+
+  const tecla = (e: KeyboardEvent) => {
+    const acciones: Record<string, () => void> = {
+      ArrowUp: () => poner((nota ?? 0) + 1),
+      ArrowDown: () => poner((nota ?? 2) - 1),
+      ArrowRight: () => ir(sel + 1),
+      ArrowLeft: () => ir(sel - 1),
+    }
+    if (!acciones[e.key]) return
+    e.preventDefault()
+    acciones[e.key]()
+  }
+
+  const vista = `${-tam.w / 2} ${-tam.h} ${tam.w} ${tam.h}`
+  return (
+    <main className="puntuar" style={{ background: area.tonos[0] }}>
+      <div ref={zona} className="zona" data-testid="zona" onPointerDown={bajar} onPointerMove={arrastrar} onPointerUp={levantar} onPointerCancel={levantar}>
+        <header>
+          <div className="puntos" role="img" aria-label={`${Object.keys(notas).length} de ${TOTAL} áreas puntuadas`}>
+            {AREAS.map((a, i) => (
+              <span key={a.id} style={{ width: i === sel ? 24 : 8, background: notas[a.id] ? a.tonos[2] : '#cfcad2' }} />
+            ))}
+          </div>
+          <h1>{area.nombre}</h1>
+          <p>{area.pregunta}</p>
+          <div className="marcador">
+            <button aria-label="Restar un punto" onClick={() => poner((nota ?? 2) - 1)}>
+              −
+            </button>
+            <div
+              className="nota"
+              role="slider"
+              tabIndex={0}
+              aria-label={area.nombre}
+              aria-valuemin={1}
+              aria-valuemax={10}
+              aria-valuenow={nota ?? 1}
+              aria-valuetext={nota ? `${nota} de 10` : 'Sin puntuar'}
+              onKeyDown={tecla}
+            >
+              {nota ?? '–'}
+            </div>
+            <button aria-label="Sumar un punto" onClick={() => poner((nota ?? 0) + 1)}>
+              +
+            </button>
+          </div>
+        </header>
+        <div ref={escena} className="escena">
+          <nav className="vecinas" aria-label="Cambiar de área">
+            <button onClick={() => ir(sel - 1)}>
+              <span aria-hidden="true">‹</span> {previa.nombre}
+            </button>
+            <button onClick={() => ir(sel + 1)}>
+              {proxima.nombre} <span aria-hidden="true">›</span>
+            </button>
+          </nav>
+          <svg viewBox={vista} aria-hidden="true">
+            <Quesitos notas={notas} R={R} r0={R0} pos={pos} activa={sel} pulso={pulso} etiquetas="vecinas" />
+          </svg>
+          {(['izquierda', 'derecha'] as const).map((lado) => (
+            <div key={lado} className={`velo ${lado}`} style={{ background: area.tonos[0] }} aria-hidden="true">
+              <svg viewBox={vista} style={{ width: tam.w, height: tam.h }}>
+                <Quesitos notas={notas} R={R} r0={R0} pos={pos} />
+              </svg>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* Fuera de la zona táctil: ni el gesto pulsa el botón ni el botón frena el gesto. */}
+      <footer>
+        <button className="principal" onClick={() => (completa ? onTerminar() : ir(siguienteVacia(notas, sel)))}>
+          {completa ? 'Ver mi rueda' : 'Siguiente'}
+        </button>
+      </footer>
+    </main>
+  )
+}

@@ -1,0 +1,81 @@
+:root {
+  color-scheme: light;
+  --tinta: #1d1b20;
+  --suave: #49454f;
+  --superficie: #f3eff4;
+  font: 16px/1.4 'Roboto Flex Variable', Roboto, system-ui, sans-serif;
+  color: var(--tinta);
+  background: #fff;
+}
+*, ::before, ::after { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+h1, h2, p, ul, fieldset { margin: 0; padding: 0; }
+h1 { font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -0.5px; text-wrap: balance; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+
+.principal, .secundario { width: 100%; min-height: 56px; border-radius: 28px; font-size: 17px; font-weight: 600; }
+.principal { background: var(--tinta); color: #fff; }
+.secundario { background: var(--superficie); }
+.texto { min-height: 44px; padding: 0; background: none; color: var(--suave); font-weight: 600; }
+
+/* Puntuar */
+.puntuar { height: 100%; display: flex; flex-direction: column; overflow: hidden; transition: background-color 0.3s; }
+.zona { flex: 1; min-height: 0; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; }
+.puntuar header { padding: calc(20px + env(safe-area-inset-top)) 24px 0; text-align: center; }
+.puntuar header p { margin-top: 6px; color: var(--suave); }
+.puntos { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; }
+.puntos span { height: 8px; border-radius: 4px; transition: width 0.2s; }
+.marcador { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 26px; }
+.marcador button { width: 52px; height: 52px; border-radius: 26px; background: #fff; font-size: 26px; line-height: 1; }
+.nota { min-width: 116px; border-radius: 24px; font-size: 88px; line-height: 1; font-weight: 600; letter-spacing: -4px; font-variant-numeric: tabular-nums; }
+.escena { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 520px; margin: 0 auto; overflow: hidden; cursor: grab; }
+.escena svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vecinas { position: absolute; z-index: 2; inset: 0 12px auto; display: flex; justify-content: space-between; }
+.vecinas button { min-height: 48px; padding: 0 12px; background: none; color: var(--suave); font-size: 15px; font-weight: 500; touch-action: none; }
+.vecinas span { font-size: 22px; }
+.velo { position: absolute; top: 48px; bottom: 0; width: 60px; overflow: hidden; pointer-events: none; }
+.velo svg { inset: auto; bottom: 0; filter: blur(6px); opacity: 0.75; }
+.izquierda { left: 0; mask-image: linear-gradient(to right, #000 50%, transparent); }
+.izquierda svg { left: 0; }
+.derecha { right: 0; mask-image: linear-gradient(to left, #000 50%, transparent); }
+.derecha svg { right: 0; }
+.etiqueta { fill: var(--tinta); font-size: 14px; font-weight: 600; pointer-events: none; }
+.etiqueta-nota { font-size: 18px; font-weight: 700; }
+.puntuar footer { position: relative; z-index: 3; padding: 16px 24px calc(20px + env(safe-area-inset-bottom)); background: #fff; }
+.puntuar footer button { display: block; max-width: 472px; margin: 0 auto; }
+
+@media (max-height: 700px) {
+  h1 { font-size: 28px; }
+  .puntos { margin-bottom: 10px; }
+  .marcador { margin-top: 4px; }
+  .nota { font-size: 60px; }
+}
+
+/* Resultado */
+.resultado { max-width: 520px; min-height: 100%; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: stretch; gap: 16px; background: #fff; }
+.resultado > .texto { align-self: flex-start; }
+.resultado h1 { font-size: 30px; }
+.resultado p { color: var(--suave); }
+.resultado > svg { display: block; width: 100%; max-width: 380px; margin: 0 auto; }
+.pie { font-size: 15px; }
+svg + .pie { text-align: center; }
+.listas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.listas h2 { font-size: 16px; font-weight: 600; color: var(--suave); }
+.listas ul { list-style: none; margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.listas li { padding: 9px 14px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+fieldset { border: 0; min-width: 0; }
+legend { padding: 0; font-size: 21px; font-weight: 600; }
+fieldset p { margin: 4px 0 12px; }
+fieldset label { display: flex; align-items: center; gap: 12px; min-height: 54px; margin-top: 8px; padding: 10px 16px; border-radius: 16px; background: var(--superficie); font-weight: 500; cursor: pointer; }
+fieldset label:has(:checked) { background: #ffecb3; }
+fieldset input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--tinta); }
+.acciones { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.confirmar { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.confirmar p { width: 100%; color: var(--tinta); }
+.peligro { color: #b3261e; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation: none !important; }
+}
