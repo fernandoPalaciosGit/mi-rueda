@@ -37,7 +37,7 @@ No hay cuentas, servidor ni analítica. Las respuestas se guardan en el almacena
 
 ## Versión web
 
-La misma compilación (`pnpm build`) sirve como web estática en cualquier ruta. Es instalable desde el navegador y funciona sin conexión (`public/sw.js`). El código sigue en este repositorio privado; en línea solo se publica el contenido de `dist/`.
+La misma compilación (`pnpm build`) sirve como web estática en cualquier ruta. Es instalable desde el navegador y funciona sin conexión (`public/sw.js`). Cada subida a `main` la publica en https://fernandopalaciosgit.github.io/mi-rueda/ a través de la rama `gh-pages`.
 
 ## Antes de publicar
 
