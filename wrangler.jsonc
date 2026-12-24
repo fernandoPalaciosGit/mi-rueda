@@ -1,0 +1,6 @@
+{
+  // Despliegue en Cloudflare: solo archivos estáticos, sin código de servidor.
+  "name": "mi-rueda",
+  "compatibility_date": "2026-12-24",
+  "assets": { "directory": "./dist" }
+}
