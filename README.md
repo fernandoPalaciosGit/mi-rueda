@@ -39,7 +39,7 @@ No hay cuentas, servidor ni analítica. Las respuestas se guardan en el almacena
 
 ## Versión web
 
-La misma compilación (`pnpm build`) sirve como web estática en cualquier ruta. Es instalable desde el navegador y funciona sin conexión (`public/sw.js`). Cada subida a `main` la publica en https://fernandopalaciosgit.github.io/mi-rueda/ a través de la rama `gh-pages`.
+La misma compilación (`pnpm build`) sirve como web estática en cualquier ruta. Es instalable desde el navegador y funciona sin conexión (`public/sw.js`). Cada subida a `main` la publica Cloudflare en https://rueda.estoyenello.app (`wrangler.jsonc`). La dirección anterior, https://fernandopalaciosgit.github.io/mi-rueda/, sigue activa a través de la rama `gh-pages`.
 
 ## Antes de publicar
 
