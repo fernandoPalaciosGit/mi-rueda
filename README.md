@@ -12,10 +12,13 @@ pnpm dev                 # navegador
 pnpm test && pnpm lint
 pnpm run sync            # compila la web y la copia a android/ e ios/
 pnpm exec cap open android
-pnpm exec cap open ios   # requiere Mac con Xcode
+pnpm run ios             # prepara y abre Xcode (solo en Mac)
 ```
 
-Cada subida a `main` genera un APK de prueba en Actions, en el artefacto `mi-rueda-apk`.
+## Compartir en la fase de pruebas
+
+- **Android:** cada subida a `main` genera un APK en Actions, en el artefacto `mi-rueda-apk`. Todos llevan la misma firma de pruebas, así que uno nuevo se instala encima del anterior.
+- **iPhone:** no hay equivalente al APK. Con un Apple ID gratuito se instala por cable desde Xcode y caduca a los 7 días. Para compartirla con más gente hace falta TestFlight. El flujo `iOS` solo comprueba que la app compila y arranca en un simulador.
 
 ## Gestos
 
@@ -35,5 +38,5 @@ No hay cuentas, servidor ni analítica. Las respuestas se guardan en el almacena
 ## Antes de publicar
 
 - Confirmar nombre y `appId` (`app.mirueda`): el identificador no se puede cambiar después.
-- Firma de Android y cuentas de desarrollador.
-- Manifiesto de privacidad de iOS (`PrivacyInfo.xcprivacy`) y política de privacidad pública.
+- Clave de publicación de Android y cuentas de desarrollador.
+- Política de privacidad pública.

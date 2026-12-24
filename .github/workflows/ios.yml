@@ -1,0 +1,49 @@
+name: iOS
+
+# Los minutos de macOS cuentan más: solo se compila cuando cambia lo nativo o a mano.
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'package.json', 'pnpm-lock.yaml', 'capacitor.config.ts', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulador:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm install --global pnpm@10.28.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run sync ios
+      - name: Compilar
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E 'error:|BUILD' || {
+              grep -E 'error:' build.log | sort -u | head -8 | sed 's/^/::error::/'
+              tail -5 build.log | sed 's/^/::error::/'
+              exit 1
+            }
+      - name: Arrancar en el simulador
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/App.app
+          pid=$(xcrun simctl launch "$id" app.mirueda | awk '{print $2}')
+          sleep 15
+          xcrun simctl io "$id" screenshot pantalla.png
+          kill -0 "$pid" || { echo '::error::La app se ha cerrado al arrancar'; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mi-rueda-ios-pantalla
+          path: pantalla.png

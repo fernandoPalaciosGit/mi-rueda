@@ -22,6 +22,16 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // Clave fija de pruebas, sin valor secreto: permite actualizar el APK sin desinstalarlo.
+        // La versión de tienda se firmará con otra clave, que nunca debe entrar en el repositorio.
+        debug {
+            storeFile file('pruebas.keystore')
+            storePassword 'android'
+            keyAlias 'pruebas'
+            keyPassword 'android'
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true

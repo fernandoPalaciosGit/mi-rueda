@@ -9,6 +9,7 @@
     "lint": "oxlint src",
     "preview": "vite preview",
     "test": "vitest run",
+    "ios": "pnpm run sync ios && cap open ios",
     "sync": "pnpm build && cap sync"
   },
   "packageManager": "pnpm@10.28.0",
