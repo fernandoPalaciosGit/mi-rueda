@@ -10,7 +10,7 @@ async function entregar(nombre: string, pdf: import('jspdf').jsPDF) {
     const data = pdf.output('datauristring').split(',')[1]
     const { uri } = await Filesystem.writeFile({ path: nombre, data, directory: Directory.Cache })
     try {
-      await Share.share({ title: 'Mi rueda', files: [uri] })
+      await Share.share({ title: 'Mi rueda de la vida', files: [uri] })
     } catch (e) {
       // Cerrar el menú sin elegir nada no es un fallo.
       if (!/cancel/i.test(e instanceof Error ? e.message : '')) throw e

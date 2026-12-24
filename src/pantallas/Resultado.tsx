@@ -46,7 +46,7 @@ export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBor
         <button aria-label="Volver a la rueda" onClick={onVolver}>
           <IconoVolver />
         </button>
-        <span>Mi rueda</span>
+        <span>Mi rueda de la vida</span>
       </header>
       <h1>{c.titular}</h1>
       <p>{c.lectura}</p>

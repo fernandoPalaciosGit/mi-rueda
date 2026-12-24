@@ -45,5 +45,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mi-rueda-ios-pantalla
+          name: rueda-de-la-vida-ios-pantalla
           path: pantalla.png

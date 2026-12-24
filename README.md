@@ -1,4 +1,4 @@
-# Mi rueda
+# Rueda de la vida
 
 Rueda de áreas de vida para puntuar del 1 al 10, comentar en grupo e imprimir. React, TypeScript, Vite y Capacitor.
 
@@ -17,7 +17,7 @@ pnpm run ios             # prepara y abre Xcode (solo en Mac)
 
 ## Compartir en la fase de pruebas
 
-- **Android:** cada subida a `main` genera un APK en Actions, en el artefacto `mi-rueda-apk`. Todos llevan la misma firma de pruebas, así que uno nuevo se instala encima del anterior.
+- **Android:** cada subida a `main` genera un APK en Actions, en el artefacto `rueda-de-la-vida-apk`. Todos llevan la misma firma de pruebas, así que uno nuevo se instala encima del anterior.
 - **iPhone:** no hay equivalente al APK. Con un Apple ID gratuito se instala por cable desde Xcode y caduca a los 7 días. Para compartirla con más gente hace falta TestFlight. El flujo `iOS` solo comprueba que la app compila y arranca en un simulador.
 
 ## Gestos

@@ -19,7 +19,7 @@ export function Completa({ notas, onVolver, onExportar, aviso }: Props) {
   return (
     <main className="completa" data-testid="completa" {...pellizcar}>
       <header>
-        <h1>Mi rueda</h1>
+        <h1>Mi rueda de la vida</h1>
         <p>{hechas.length === TOTAL ? 'Todas las áreas puntuadas' : `${hechas.length} de ${TOTAL} áreas puntuadas`}</p>
       </header>
       <div className="lienzo">
