@@ -45,10 +45,10 @@ async function preparar() {
 
 export async function exportarRueda(r: Hoja, anterior?: Registro) {
   const { hojaRellena, fuentes } = await preparar()
-  return entregar(`mi-rueda-${r.fecha.slice(0, 10)}.pdf`, hojaRellena(r, anterior, fuentes))
+  return entregar(`asi-esta-mi-rueda-${r.fecha.slice(0, 10)}.pdf`, hojaRellena(r, anterior, fuentes))
 }
 
 export async function exportarEnBlanco() {
   const { hojaEnBlanco, fuentes } = await preparar()
-  return entregar('mi-rueda-en-blanco.pdf', hojaEnBlanco(fuentes))
+  return entregar('como-esta-mi-rueda-hoy.pdf', hojaEnBlanco(fuentes))
 }

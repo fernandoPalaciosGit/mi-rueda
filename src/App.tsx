@@ -7,26 +7,28 @@ import { Motivo } from './pantallas/Motivo'
 import { Pendientes } from './pantallas/Pendientes'
 import { Puntuar } from './pantallas/Puntuar'
 import { Resultado } from './pantallas/Resultado'
+import { Papel } from './pantallas/Papel'
 import { useExportar } from './pantallas/useExportar'
+import { useVista } from './pantallas/useVista'
 import { almacen } from './servicios/almacen'
-import { exportarRueda } from './servicios/exportar'
+import { exportarEnBlanco, exportarRueda } from './servicios/exportar'
 
 export default function App() {
   const [datos, setDatos] = useState<Datos | null>(null)
   const [sel, setSel] = useState(0)
-  const [vista, setVista] = useState<'puntuar' | 'completa' | 'resultado'>('puntuar')
-  const [dialogo, setDialogo] = useState<'pendientes' | 'motivo' | null>(null)
+  const { vista, abrir, volver, restaurar } = useVista()
+  const [dialogo, setDialogo] = useState<'pendientes' | 'motivo' | 'papel' | null>(null)
   const { exportar, aviso } = useExportar()
 
   useEffect(() => {
     almacen.leer().then(
       (d) => {
         setDatos(d)
-        if (d.actual !== null) setVista('resultado')
+        if (d.actual !== null) restaurar('resultado')
       },
       () => setDatos(VACIO),
     )
-  }, [])
+  }, [restaurar])
 
   const cambiar = useCallback((f: (d: Datos) => Datos) => setDatos((d) => d && f(d)), [])
 
@@ -38,11 +40,11 @@ export default function App() {
   useEffect(() => {
     const oyente = Nativa.addListener('backButton', () => {
       if (dialogo) setDialogo(null)
-      else if (vista !== 'puntuar') setVista('puntuar')
+      else if (vista !== 'puntuar') volver()
       else void Nativa.exitApp()
     })
     return () => void oyente.then((o) => o.remove())
-  }, [vista, dialogo])
+  }, [vista, dialogo, volver])
 
   if (!datos) return null
   const registro = registroActual(datos)
@@ -53,16 +55,16 @@ export default function App() {
         registro={registro}
         anterior={registroAnterior(datos)}
         onPaso={(p) => cambiar((d) => elegirPaso(d, p))}
-        onVolver={() => setVista('puntuar')}
+        onVolver={volver}
         onNueva={() => {
           cambiar(nueva)
           setSel(0)
-          setVista('puntuar')
+          volver()
         }}
         onBorrar={() => {
           setDatos(VACIO)
           setSel(0)
-          setVista('puntuar')
+          volver()
         }}
       />
     )
@@ -88,7 +90,7 @@ export default function App() {
         onIr={(i) => {
           cerrarDialogo()
           setSel(i)
-          setVista('puntuar')
+          volver()
         }}
       />
     ) : dialogo === 'motivo' ? (
@@ -99,13 +101,22 @@ export default function App() {
         onCambio={(m) => cambiar((d) => anotar(d, area.id, m))}
         onCerrar={cerrarDialogo}
       />
+    ) : dialogo === 'papel' ? (
+      <Papel
+        onCerrar={cerrarDialogo}
+        onDescargar={() => {
+          cerrarDialogo()
+          exportar(exportarEnBlanco())
+        }}
+      />
     ) : null
 
   if (vista === 'completa')
-    return <Completa notas={datos.borrador} onVolver={() => setVista('puntuar')} onExportar={exportarBorrador} aviso={<>{aviso}{modal}</>} />
+    return <Completa notas={datos.borrador} onVolver={volver} onExportar={exportarBorrador} aviso={<>{aviso}{modal}</>} />
   return (
     <Puntuar
-      onCompleta={() => setVista('completa')}
+      onCompleta={() => abrir('completa')}
+      onPapel={() => setDialogo('papel')}
       onExportar={exportarBorrador}
       aviso={
         <>
@@ -123,7 +134,7 @@ export default function App() {
         const id = crypto.randomUUID()
         const fecha = new Date().toISOString()
         cambiar((d) => cerrar(d, id, fecha))
-        setVista('resultado')
+        abrir('resultado')
       }}
     />
   )

@@ -6,7 +6,7 @@ import { distancia, modulo } from '../rueda/geometria'
 import { Quesitos } from '../rueda/Quesitos'
 import { useGiro } from '../rueda/useGiro'
 import { usePellizco } from '../rueda/usePellizco'
-import { IconoExportar, IconoRueda } from './iconos'
+import { IconoExportar, IconoHoja, IconoRueda } from './iconos'
 import { vibrar, vibrarCasilla } from '../servicios/vibracion'
 
 interface Props {
@@ -19,6 +19,7 @@ interface Props {
   onTerminar: () => void
   onCompleta: () => void
   onExportar: () => void
+  onPapel: () => void
   aviso: ReactNode
 }
 
@@ -38,12 +39,12 @@ interface Gesto {
 
 const R0 = 48
 
-export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTerminar, onCompleta, onExportar, aviso }: Props) {
+export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTerminar, onCompleta, onExportar, onPapel, aviso }: Props) {
   const zona = useRef<HTMLDivElement>(null)
   const escena = useRef<HTMLDivElement>(null)
   const gesto = useRef<Gesto | null>(null)
   const [tam, setTam] = useState({ w: 390, h: 480 })
-  const { pos, pulso, golpe, mover, soltar, latir } = useGiro(sel, vibrarCasilla)
+  const { pos, pulso, golpe, nivel, mover, soltar, latir } = useGiro(sel, notas[AREAS[sel].id] ?? 0, vibrarCasilla)
   const [sentido, setSentido] = useState(1)
   const dosDedos = useRef(false)
   const pellizcar = usePellizco('juntar', onCompleta, () => {
@@ -218,7 +219,7 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
             </button>
           </nav>
           <svg viewBox={vista} aria-hidden="true">
-            <Quesitos notas={notas} R={R} r0={R0} pos={pos} activa={sel} pulso={pulso} etiquetas="vecinas" />
+            <Quesitos notas={notas} R={R} r0={R0} pos={pos} activa={sel} nivel={nivel} pulso={pulso} etiquetas="vecinas" />
             {/* Lengüeta de ruleta: la casilla que pasa la empuja y vuelve sola. */}
             <path
               d="M-9 -13a9 9 0 0 1 18 0C9 -5 3 3 0 12C-3 3 -9 -5 -9 -13Z"
@@ -228,6 +229,9 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
               transform={`translate(0 ${-R}) rotate(${(golpe * 32).toFixed(1)} 0 -13)`}
             />
           </svg>
+          <button className="papel" aria-label="Hoja en blanco para colorear" onClick={onPapel}>
+            <IconoHoja giro={(-pos * 360) / TOTAL} />
+          </button>
           {(['izquierda', 'derecha'] as const).map((lado) => (
             <div key={lado} className={`velo ${lado}`} style={{ background: area.tonos[0] }} aria-hidden="true">
               <svg viewBox={vista} style={{ width: tam.w, height: tam.h }}>

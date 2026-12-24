@@ -42,6 +42,10 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .vecinas { position: absolute; z-index: 2; inset: 0 12px auto; display: flex; justify-content: space-between; }
 .vecinas button { min-height: 48px; padding: 0 12px; background: none; color: var(--suave); font-size: 15px; font-weight: 500; touch-action: none; }
 .vecinas span { font-size: 22px; }
+/* El centro de la rueda: medio círculo que asoma por abajo. */
+.papel { position: absolute; z-index: 2; left: 50%; bottom: 0; width: 92px; height: 46px; margin-left: -46px; padding: 4px 0 0; display: grid; place-items: center; border-radius: 46px 46px 0 0; background: none; touch-action: none; }
+.papel svg { position: static; width: 30px; height: 36px; }
+.papel:active svg { transform: translateY(-3px) rotate(-4deg); }
 .velo { position: absolute; top: 48px; bottom: 0; width: 60px; overflow: hidden; pointer-events: none; }
 .velo svg { inset: auto; bottom: 0; filter: blur(6px); opacity: 0.75; }
 .izquierda { left: 0; mask-image: linear-gradient(to right, #000 50%, transparent); }
@@ -84,6 +88,7 @@ button:disabled { color: #8b8691; cursor: default; }
 .dialogo p, .dialogo label { display: block; margin-top: 10px; color: var(--suave); }
 .dialogo textarea { margin: 14px 0; }
 .dialogo .texto { width: 100%; margin-top: 6px; }
+.dialogo p + .principal { margin-top: 22px; }
 .pendientes { list-style: none; margin: 18px 0 22px; display: flex; flex-wrap: wrap; gap: 8px; }
 .pendientes button { min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 600; }
 @keyframes deslizar { from { transform: translateY(var(--desde)); } }
@@ -93,8 +98,11 @@ textarea { display: block; width: 100%; padding: 14px 16px; border: 2px solid #c
 ::placeholder { color: #6f6a75; opacity: 1; }
 
 /* Resultado */
-.resultado { max-width: 520px; min-height: 100%; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: stretch; gap: 16px; background: #fff; }
+.resultado { max-width: 520px; min-height: 100%; margin: 0 auto; padding: 0 24px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: stretch; gap: 16px; background: #fff; }
+.resultado { touch-action: pan-y; }
 .resultado > .texto { align-self: flex-start; }
+.resultado header { position: sticky; z-index: 1; top: 0; margin: 0 -24px; padding: calc(4px + env(safe-area-inset-top)) 12px 4px; display: flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 600; background: #fff; }
+.resultado header button { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 24px; background: none; }
 .resultado h1 { font-size: 30px; }
 .resultado p { color: var(--suave); }
 .resultado > svg { display: block; width: 100%; max-width: 380px; margin: 0 auto; }

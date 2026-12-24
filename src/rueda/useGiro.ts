@@ -14,9 +14,9 @@ const IMPULSO_MAX = 14
  * Lleva la rueda al área elegida y anima la onda de cada nota y la lengüeta.
  * `onCasilla` se llama cada vez que una casilla pasa por delante, al arrastrar o al girar sola.
  */
-export function useGiro(sel: number, onCasilla: () => void) {
-  const [cuadro, setCuadro] = useState({ pos: sel, pulso: 0, golpe: 0 })
-  const vivo = useRef({ pos: sel, vel: 0, pulso: 0, golpe: 0, casilla: sel, sel, sujeta: false, raf: 0, t: 0 })
+export function useGiro(sel: number, nota: number, onCasilla: () => void) {
+  const [cuadro, setCuadro] = useState({ pos: sel, pulso: 0, golpe: 0, nivel: nota })
+  const vivo = useRef({ pos: sel, vel: 0, pulso: 0, golpe: 0, nivel: nota, nota, casilla: sel, sel, sujeta: false, raf: 0, t: 0 })
   const avisar = useRef(onCasilla)
   useEffect(() => {
     avisar.current = onCasilla
@@ -31,7 +31,7 @@ export function useGiro(sel: number, onCasilla: () => void) {
       avisar.current()
     }
     if (sinMovimiento()) m.golpe = 0
-    setCuadro({ pos: m.pos, pulso: m.pulso, golpe: m.golpe })
+    setCuadro({ pos: m.pos, pulso: m.pulso, golpe: m.golpe, nivel: m.nivel })
   }, [])
 
   const animar = useCallback(() => {
@@ -57,6 +57,13 @@ export function useGiro(sel: number, onCasilla: () => void) {
       const apagar = (v: number, ritmo: number) => (quieto || Math.abs(v) < 0.02 ? 0 : v * Math.exp(-ritmo * dt))
       m.pulso = apagar(m.pulso, 6.3)
       m.golpe = apagar(m.golpe, 14)
+      // El color sube y baja como un líquido en vez de saltar de anillo en anillo.
+      const falta = m.nota - m.nivel
+      if (quieto || Math.abs(falta) < 0.02) m.nivel = m.nota
+      else {
+        m.nivel += falta * (1 - Math.exp(-16 * dt))
+        sigue = true
+      }
       pintar()
       if (sigue || m.pulso || m.golpe) m.raf = requestAnimationFrame(paso)
     }
@@ -64,9 +71,13 @@ export function useGiro(sel: number, onCasilla: () => void) {
   }, [pintar])
 
   useEffect(() => {
-    vivo.current.sel = sel
+    const m = vivo.current
+    // Al cambiar de área se ve su nota tal cual; solo se anima al puntuar.
+    if (m.sel !== sel) m.nivel = nota
+    m.sel = sel
+    m.nota = nota
     animar()
-  }, [sel, animar])
+  }, [sel, nota, animar])
 
   useEffect(() => {
     const m = vivo.current

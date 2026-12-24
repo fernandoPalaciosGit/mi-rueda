@@ -4,6 +4,7 @@ import { afterEach, beforeEach } from 'vitest'
 
 beforeEach(() => {
   localStorage.clear()
+  history.replaceState(null, '')
   window.matchMedia ??= ((q: string) => ({ matches: true, media: q })) as unknown as typeof window.matchMedia
   globalThis.ResizeObserver ??= class {
     observe() {}

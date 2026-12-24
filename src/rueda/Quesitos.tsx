@@ -9,6 +9,8 @@ interface Props {
   /** Área que queda arriba. Admite decimales mientras la rueda gira. */
   pos: number
   activa?: number
+  /** Altura del color del área activa mientras sube o baja. */
+  nivel?: number
   /** De 1 a 0: fuerza de la onda tras cambiar de nivel. */
   pulso?: number
   etiquetas?: 'vecinas' | 'todas'
@@ -17,7 +19,7 @@ interface Props {
 
 const PASO = 360 / TOTAL
 
-export function Quesitos({ notas, R, r0, pos, activa, pulso = 0, etiquetas, anterior }: Props) {
+export function Quesitos({ notas, R, r0, pos, activa, nivel, pulso = 0, etiquetas, anterior }: Props) {
   const todas = etiquetas === 'todas'
   const quesitos = AREAS.map((area, i) => {
     const centro = -90 + distancia(pos, i, TOTAL) * PASO
@@ -26,16 +28,17 @@ export function Quesitos({ notas, R, r0, pos, activa, pulso = 0, etiquetas, ante
   return (
     <>
       {quesitos.map(({ area, a, b, nota, activo, centro }) => {
+        const alto = activo ? (nivel ?? nota) : nota
         const temblor = activo ? punto(Math.sin(pulso * 18) * pulso * (0.6 + nota * 0.24), centro) : { x: 0, y: 0 }
         return (
           <g key={area.id} transform={`translate(${temblor.x.toFixed(2)} ${temblor.y.toFixed(2)})`}>
             <path d={corona(r0, R, a, b)} fill={area.tonos[1]} />
-            {Array.from({ length: nota }, (_, j) => (
-              <path key={j} d={corona(radioNivel(j, r0, R), radioNivel(j + 1, r0, R) + 0.4, a, b)} fill={colorNivel(area, j + 1)} />
+            {Array.from({ length: Math.ceil(alto) }, (_, j) => (
+              <path key={j} d={corona(radioNivel(j, r0, R), radioNivel(Math.min(j + 1, alto), r0, R) + 0.4, a, b)} fill={colorNivel(area, j + 1)} />
             ))}
             {activo &&
               Array.from({ length: 9 }, (_, j) => (
-                <path key={j} d={arco(radioNivel(j + 1, r0, R), a + 1, b - 1)} fill="none" stroke="#fff" strokeWidth={1.5} strokeOpacity={0.65} />
+                <path key={j} d={arco(radioNivel(j + 1, r0, R), a + 1, b - 1)} fill="none" stroke="#fff" strokeWidth={1.5} strokeOpacity={0.55} strokeLinecap="round" strokeDasharray="1 7" />
               ))}
             {activo && nota > 0 && pulso > 0 && (
               <path

@@ -3,11 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import App from './App'
 import { AREAS } from './data/areas'
-import { exportarRueda } from './servicios/exportar'
+import { exportarEnBlanco, exportarRueda } from './servicios/exportar'
 import { vibrar, vibrarCasilla } from './servicios/vibracion'
 
 vi.mock('./servicios/vibracion', () => ({ vibrar: vi.fn(), vibrarCasilla: vi.fn() }))
-vi.mock('./servicios/exportar', () => ({ exportarRueda: vi.fn(() => Promise.resolve()), exportarEnBlanco: vi.fn() }))
+vi.mock('./servicios/exportar', () => ({ exportarRueda: vi.fn(() => Promise.resolve()), exportarEnBlanco: vi.fn(() => Promise.resolve()) }))
 beforeEach(() => vi.clearAllMocks())
 
 const titulo = () => screen.getByRole('heading', { level: 1 }).textContent
@@ -159,4 +159,40 @@ it('anota el porqué de una nota y lo lleva a la hoja', async () => {
 it('sin nota no se puede anotar un porqué', async () => {
   render(<App />)
   expect(await screen.findByRole('button', { name: '¿Por qué?' })).toBeDisabled()
+})
+
+const terminada = () =>
+  localStorage.setItem(
+    'CapacitorStorage.mi-rueda',
+    JSON.stringify({ v: 1, borrador: llena, actual: 'a', historial: [{ id: 'a', fecha: '2026-01-01', notas: llena }] }),
+  )
+
+it('del resumen se vuelve con el icono, deslizando a la derecha o con Atrás del navegador', async () => {
+  terminada()
+  render(<App />)
+  const reabrir = async () => userEvent.click(await screen.findByRole('button', { name: 'Ver mi rueda' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Volver a la rueda' }))
+  await reabrir()
+  arrastrar(screen.getByTestId('resultado'), 20, 300, 150, 10)
+  await reabrir()
+  history.back()
+  await screen.findByRole('button', { name: 'Ver mi rueda' })
+})
+
+it('en el resumen, deslizar en vertical o hacia la izquierda no vuelve', async () => {
+  terminada()
+  render(<App />)
+  const resumen = await screen.findByTestId('resultado')
+  arrastrar(resumen, 200, 300, 30, 200)
+  arrastrar(resumen, 200, 300, -150, 0)
+  expect(resumen).toBeInTheDocument()
+})
+
+it('la hoja en blanco se pide desde el centro de la rueda', async () => {
+  render(<App />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Hoja en blanco para colorear' }))
+  expect(exportarEnBlanco).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar la hoja' }))
+  expect(exportarEnBlanco).toHaveBeenCalledOnce()
+  expect(screen.queryByRole('dialog')).toBeNull()
 })

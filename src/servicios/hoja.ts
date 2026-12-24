@@ -81,10 +81,12 @@ function rueda({ pdf, letra }: Lienzo, cx: number, cy: number, R: number, notas?
     porcion(pdf, cx, cy, 0, r, i, a.tonos[1])
     porcion(pdf, cx, cy, r - 0.9, r, i, a.tonos[3])
   })
-  pdf.setDrawColor(notas ? '#dad6dd' : LINEA).setLineWidth(0.2)
-  for (let n = 1; n <= 10; n++) pdf.circle(cx, cy, (R * n) / 10)
+  // Anillos punteados: guían el color sin parecer una diana.
+  pdf.setDrawColor(notas ? '#cfcad2' : '#8b8691').setLineWidth(notas ? 0.3 : 0.45).setLineCap('round').setLineDashPattern([0.01, 1.3], 0)
+  for (let n = 1; n < 10; n++) pdf.circle(cx, cy, (R * n) / 10)
+  pdf.setLineDashPattern([], 0)
   AREAS.forEach((a, i) => porcion(pdf, cx, cy, R + 0.6, R + 3, i, a.tonos[2]))
-  pdf.setDrawColor('#8b8691').setLineWidth(0.35)
+  pdf.setDrawColor('#aaa5ae').setLineWidth(0.3)
   AREAS.forEach((a, i) => {
     const e = punto(R + 3, -90 + i * PASO)
     pdf.line(cx, cy, cx + e.x, cy + e.y)
@@ -94,12 +96,16 @@ function rueda({ pdf, letra }: Lienzo, cx: number, cy: number, R: number, notas?
     letra(12, 'bold').text(notas ? `${a.nombre}  ${notas[a.id]}` : a.nombre, cx + t.x, y, { align })
   })
   if (notas) return
-  letra(8, 'bold', GRIS)
-  for (let n = 1; n <= 10; n++) pdf.text(String(n), cx + 1, cy - (R * n) / 10 + R / 20 + 1)
+  // La escala, de dos en dos y en burbujas sobre la línea, como cuentas de un hilo.
+  for (let n = 2; n <= 10; n += 2) {
+    const y = cy - (R * n) / 10
+    pdf.setFillColor('#ffffff').setDrawColor(LINEA).setLineWidth(0.25).circle(cx, y, 2.7, 'FD')
+    letra(8, 'normal', GRIS).text(String(n), cx, y + 1, { align: 'center' })
+  }
 }
 
-function cabecera({ pdf, letra }: Lienzo, fecha: string) {
-  letra(26, 'bold').text('Mi rueda', MARGEN, 23)
+function cabecera({ pdf, letra }: Lienzo, titulo: string, fecha: string) {
+  letra(24, 'bold').text(titulo, MARGEN, 23)
   AREAS.forEach((a, i) => pdf.setFillColor(a.tonos[2]).circle(MARGEN + 1.5 + i * 5, 29, 1.5, 'F'))
   letra(11, 'normal', GRIS).text(fecha, DERECHA, 23, { align: 'right' })
 }
@@ -115,8 +121,8 @@ function renglones({ pdf, letra }: Lienzo, titulo: string, y: number, n: number,
 /** Hoja A4 sin puntuar, pensada para fotocopiar y colorear en grupo. */
 export function hojaEnBlanco(fuentes?: Fuentes) {
   const l = lienzo(fuentes)
-  cabecera(l, 'Fecha: ____ / ____ / ______')
-  l.letra(11).text('Colorea cada quesito desde el centro según lo satisfecho que te sientes hoy: 1 es nada y 10 es del todo. No hay notas buenas ni malas.', MARGEN, 38, { maxWidth: ANCHO })
+  cabecera(l, '¿Cómo está mi rueda hoy?', 'Fecha: ____ / ____ / ______')
+  l.letra(11).text('Párate un momento en cada parte de tu vida y coloréala desde el centro hasta donde sientas que estás. No hay ruedas perfectas: esta es la tuya, y es un buen sitio para empezar a hablar.', MARGEN, 38, { maxWidth: ANCHO })
   rueda(l, 105, 113, 58)
   let y = renglones(l, 'Lo que me sostiene', 192, 2, AREAS[7].tonos[2])
   y = renglones(l, 'El área que pide atención, y por qué', y, 2, AREAS[1].tonos[2])
@@ -128,7 +134,7 @@ export function hojaEnBlanco(fuentes?: Fuentes) {
 export function hojaRellena(r: Hoja, anterior?: Registro, fuentes?: Fuentes) {
   const l = lienzo(fuentes)
   const { pdf, letra, partir } = l
-  cabecera(l, fechaLarga(r.fecha))
+  cabecera(l, 'Así está mi rueda hoy', fechaLarga(r.fecha))
   rueda(l, 105, 87, 46, r.notas)
 
   const x = MARGEN + 56

@@ -3,7 +3,9 @@ import { AREAS } from '../data/areas'
 import { concluir, type AreaConNota } from '../domain/conclusiones'
 import { MAX_PASO, type Registro } from '../domain/valoracion'
 import { Quesitos } from '../rueda/Quesitos'
-import { exportarEnBlanco, exportarRueda } from '../servicios/exportar'
+import { exportarRueda } from '../servicios/exportar'
+import { IconoVolver } from './iconos'
+import { useDeslizarAtras } from './useDeslizarAtras'
 import { useExportar } from './useExportar'
 
 interface Props {
@@ -36,12 +38,16 @@ export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBor
   const ideas: readonly string[] = c.foco.pasos
   const propio = registro.paso && !ideas.includes(registro.paso) ? registro.paso : ''
   const motivos = AREAS.filter((a) => registro.motivos?.[a.id])
+  const atras = useDeslizarAtras(onVolver)
   const [confirmar, setConfirmar] = useState(false)
   return (
-    <main className="resultado">
-      <button className="texto" onClick={onVolver}>
-        Volver a puntuar
-      </button>
+    <main className="resultado" data-testid="resultado" {...atras}>
+      <header>
+        <button aria-label="Volver a la rueda" onClick={onVolver}>
+          <IconoVolver />
+        </button>
+        <span>Mi rueda</span>
+      </header>
       <h1>{c.titular}</h1>
       <p>{c.lectura}</p>
       <svg viewBox="-190 -190 380 380" role="img" aria-label="Tu rueda de hoy con las ocho áreas">
@@ -92,9 +98,6 @@ export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBor
           Exportar para el grupo
         </button>
         {motivos.length > 0 && <p className="pie">La hoja incluye tus porqués.</p>}
-        <button className="secundario" onClick={() => exportar(exportarEnBlanco())}>
-          Hoja en blanco para imprimir
-        </button>
         <button className="secundario" onClick={onNueva}>
           Empezar una rueda nueva
         </button>

@@ -29,6 +29,7 @@ Las reglas están en `src/rueda/gesto.ts` como funciones puras.
 - Cada casilla que pasa por delante da un golpe de vibración y empuja la lengüeta, como en una ruleta. Al soltar con impulso avanza varias.
 - En vertical puntúa, solo si empieza en el quesito de delante. Tocarlo también puntúa.
 - Juntar dos dedos abre la rueda completa, que es solo para mirar y exportar; separarlos vuelve a la selección. Con dos dedos no se gira ni se puntúa.
+- En el resumen, deslizar a la derecha vuelve a la rueda. En la web también funciona el gesto o botón Atrás del navegador (`src/pantallas/useVista.ts`).
 - «Siguiente» vive fuera de la zona táctil de la rueda, así que no comparten eventos.
 - La vibración crece en intensidad y duración con la nota (`src/servicios/vibracion.ts`).
 
