@@ -77,7 +77,7 @@ export function Quesitos({ notas, R, r0, pos, activa, pulso = 0, etiquetas, ante
                 ))}
                 {todas && (
                   <tspan x={t.x} dy={20} className="etiqueta-nota">
-                    {nota}
+                    {nota || '–'}
                   </tspan>
                 )}
               </text>

@@ -78,4 +78,6 @@ it('las hojas caben en una sola página', () => {
   const r = { id: 'a', fecha: '2026-01-01T10:00:00Z', notas: notas(9, 5, 5, 5, 9, 5, 2, 2), paso: AREAS[6].pasos[2] }
   expect(hojaEnBlanco().getNumberOfPages()).toBe(1)
   expect(hojaRellena(r, r).getNumberOfPages()).toBe(1)
+  expect(hojaRellena({ fecha: r.fecha, notas: { ocio: 4 } }).getNumberOfPages()).toBe(1)
+  expect(hojaRellena({ fecha: r.fecha, notas: {} }).getNumberOfPages()).toBe(1)
 })

@@ -44,3 +44,13 @@ export function pasosAlSoltar(dx: number, velocidad: number): number {
   if (pasos === 0 && Math.abs(velocidad) > 0.35 && Math.abs(dx) > 18) return dx < 0 ? 1 : -1
   return pasos || 0
 }
+
+/** Cuánto deben cambiar los dedos de separación para contar como pellizco. */
+export const FACTOR_PELLIZCO = 1.2
+
+/** Juntar los dedos aleja la vista (rueda completa); separarlos la acerca (selección). */
+export function pellizco(inicial: number, actual: number): 'juntar' | 'separar' | null {
+  if (actual * FACTOR_PELLIZCO <= inicial) return 'juntar'
+  if (actual >= inicial * FACTOR_PELLIZCO) return 'separar'
+  return null
+}

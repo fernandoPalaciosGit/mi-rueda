@@ -1,8 +1,15 @@
 import { jsPDF } from 'jspdf'
 import { AREAS, TOTAL } from '../data/areas'
 import { concluir, type AreaConNota } from '../domain/conclusiones'
-import type { Registro } from '../domain/valoracion'
+import { estaCompleta, type Notas, type Registro } from '../domain/valoracion'
 import { punto } from '../rueda/geometria'
+
+/** Lo que se imprime. La rueda puede estar a medias. */
+export interface Hoja {
+  fecha: string
+  notas: Notas
+  paso?: string
+}
 
 const PASO = 360 / TOTAL
 const MARGEN = 15
@@ -12,11 +19,12 @@ export const fechaLarga = (iso: string) => new Date(iso).toLocaleDateString('es-
 
 const lista = (xs: AreaConNota[]) => xs.map((x) => `${x.area.nombre} (${x.nota})`).join(', ') || 'Todas las áreas están igual'
 
-function rueda(pdf: jsPDF, cx: number, cy: number, R: number, notas?: Registro['notas']) {
+function rueda(pdf: jsPDF, cx: number, cy: number, R: number, notas?: Notas) {
   if (notas) {
     pdf.setFillColor(205, 205, 205)
     AREAS.forEach((a, i) => {
-      const r = (R * notas[a.id]) / 10
+      const r = (R * (notas[a.id] ?? 0)) / 10
+      if (!r) return
       const borde = Array.from({ length: 24 }, (_, j) => punto(r, -90 + (i + j / 23) * PASO))
       const vertices = [{ x: 0, y: 0 }, ...borde]
       pdf.lines(
@@ -74,8 +82,7 @@ export function hojaEnBlanco() {
 }
 
 /** Hoja A4 con la rueda puntuada, la comparación y sitio para tomar notas en el grupo. */
-export function hojaRellena(r: Registro, anterior?: Registro) {
-  const c = concluir(r.notas)
+export function hojaRellena(r: Hoja, anterior?: Registro) {
   const pdf = new jsPDF()
   cabecera(pdf)
   pdf.setFont('helvetica', 'normal').setFontSize(11).text(fechaLarga(r.fecha), MARGEN, 31)
@@ -87,14 +94,20 @@ export function hojaRellena(r: Registro, anterior?: Registro) {
   AREAS.forEach((a, i) => {
     const y = y0 + 8 + i * 7
     pdf.setFont('helvetica', 'normal').text(a.nombre, MARGEN, y)
-    pdf.setFont('helvetica', 'bold').text(String(r.notas[a.id]), MARGEN + col - (anterior ? 14 : 0), y, { align: 'right' })
+    pdf.setFont('helvetica', 'bold').text(String(r.notas[a.id] ?? '–'), MARGEN + col - (anterior ? 14 : 0), y, { align: 'right' })
     if (anterior) pdf.setFont('helvetica', 'normal').text(String(anterior.notas[a.id]), MARGEN + col, y, { align: 'right' })
     pdf.line(MARGEN, y + 2, MARGEN + col, y + 2)
   })
   const x = MARGEN + col + 14
   const ancho = ANCHO - col - 14
-  let y = apartado(pdf, 'Me sostiene', lista(c.sostienen), x, y0, ancho)
-  y = apartado(pdf, 'Pide atención', lista(c.piden), x, y, ancho)
+  let y = y0
+  if (estaCompleta(r.notas)) {
+    const c = concluir(r.notas)
+    y = apartado(pdf, 'Me sostiene', lista(c.sostienen), x, y, ancho)
+    y = apartado(pdf, 'Pide atención', lista(c.piden), x, y, ancho)
+  } else {
+    y = apartado(pdf, 'Rueda sin terminar', 'Las áreas con un guion todavía no tienen puntuación.', x, y, ancho)
+  }
   if (r.paso) apartado(pdf, 'Mi paso para esta semana', r.paso, x, y, ancho)
   renglones(pdf, 'Lo que me llevo del grupo', 243, 3)
   return pdf

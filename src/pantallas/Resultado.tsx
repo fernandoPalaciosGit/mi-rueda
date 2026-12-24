@@ -3,6 +3,7 @@ import { concluir, type AreaConNota } from '../domain/conclusiones'
 import type { Registro } from '../domain/valoracion'
 import { Quesitos } from '../rueda/Quesitos'
 import { exportarEnBlanco, exportarRueda } from '../servicios/exportar'
+import { useExportar } from './useExportar'
 
 interface Props {
   registro: Registro
@@ -30,12 +31,8 @@ function Lista({ titulo, areas }: { titulo: string; areas: AreaConNota[] }) {
 
 export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBorrar }: Props) {
   const c = concluir(registro.notas)
-  const [error, setError] = useState(false)
+  const { exportar, aviso } = useExportar()
   const [confirmar, setConfirmar] = useState(false)
-  const exportar = (tarea: Promise<void>) => {
-    setError(false)
-    tarea.catch(() => setError(true))
-  }
   return (
     <main className="resultado">
       <button className="texto" onClick={onVolver}>
@@ -73,7 +70,7 @@ export function Resultado({ registro, anterior, onPaso, onVolver, onNueva, onBor
         <button className="secundario" onClick={onNueva}>
           Empezar una rueda nueva
         </button>
-        {error && <p role="alert">No se ha podido crear la hoja. Vuelve a intentarlo.</p>}
+        {aviso}
       </div>
       <p className="pie">
         Es una foto de hoy para hablar en terapia, no un diagnóstico. Tus respuestas se guardan solo en este dispositivo.

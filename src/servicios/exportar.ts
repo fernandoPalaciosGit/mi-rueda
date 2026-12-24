@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import type { Registro } from '../domain/valoracion'
+import type { Hoja } from './hoja'
 
 async function entregar(nombre: string, pdf: import('jspdf').jsPDF) {
   if (Capacitor.isNativePlatform()) {
@@ -25,7 +26,7 @@ async function entregar(nombre: string, pdf: import('jspdf').jsPDF) {
 }
 
 // El generador de PDF pesa: solo se carga al exportar.
-export const exportarRueda = async (r: Registro, anterior?: Registro) =>
+export const exportarRueda = async (r: Hoja, anterior?: Registro) =>
   entregar(`mi-rueda-${r.fecha.slice(0, 10)}.pdf`, (await import('./hoja')).hojaRellena(r, anterior))
 
 export const exportarEnBlanco = async () => entregar('mi-rueda-en-blanco.pdf', (await import('./hoja')).hojaEnBlanco())

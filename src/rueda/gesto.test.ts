@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decidir, dentro, nivelEn, pasosAlSoltar, polar } from './gesto'
+import { decidir, dentro, nivelEn, pasosAlSoltar, pellizco, polar } from './gesto'
 import { distancia } from './geometria'
 
 const m = { cx: 200, cy: 500, R: 400, r0: 50 }
@@ -33,5 +33,8 @@ describe('gestos de la rueda', () => {
   it('gira por el camino corto', () => {
     expect(distancia(7, 0, 8)).toBe(1)
     expect(distancia(0, 7, 8)).toBe(-1)
+  })
+  it('distingue juntar de separar e ignora el temblor de los dedos', () => {
+    expect([pellizco(200, 190), pellizco(200, 150), pellizco(200, 260)]).toEqual([null, 'juntar', 'separar'])
   })
 })

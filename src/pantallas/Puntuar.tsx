@@ -1,10 +1,12 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { AREAS, TOTAL, type AreaId } from '../data/areas'
 import { estaCompleta, siguienteVacia, type Notas } from '../domain/valoracion'
 import { decidir, dentro, nivelEn, pasosAlSoltar, polar, PX_POR_AREA, type Intencion, type Medidas } from '../rueda/gesto'
 import { modulo } from '../rueda/geometria'
 import { Quesitos } from '../rueda/Quesitos'
 import { useGiro } from '../rueda/useGiro'
+import { usePellizco } from '../rueda/usePellizco'
+import { IconoExportar, IconoRueda } from './iconos'
 import { vibrar } from '../servicios/vibracion'
 
 interface Props {
@@ -13,6 +15,9 @@ interface Props {
   onSel: (i: number) => void
   onNota: (id: AreaId, nota: number) => void
   onTerminar: () => void
+  onCompleta: () => void
+  onExportar: () => void
+  aviso: ReactNode
 }
 
 interface Gesto {
@@ -31,12 +36,19 @@ interface Gesto {
 
 const R0 = 48
 
-export function Puntuar({ notas, sel, onSel, onNota, onTerminar }: Props) {
+export function Puntuar({ notas, sel, onSel, onNota, onTerminar, onCompleta, onExportar, aviso }: Props) {
   const zona = useRef<HTMLDivElement>(null)
   const escena = useRef<HTMLDivElement>(null)
   const gesto = useRef<Gesto | null>(null)
   const [tam, setTam] = useState({ w: 390, h: 480 })
   const { pos, pulso, mover, soltar, latir } = useGiro(sel)
+  const dosDedos = useRef(false)
+  const pellizcar = usePellizco('juntar', onCompleta, () => {
+    // El primer dedo pudo empezar a girar: la rueda vuelve a su sitio.
+    gesto.current = null
+    dosDedos.current = true
+    soltar()
+  })
 
   useLayoutEffect(() => {
     const el = escena.current!
@@ -72,7 +84,8 @@ export function Puntuar({ notas, sel, onSel, onNota, onTerminar }: Props) {
   }
 
   const bajar = (e: PointerEvent) => {
-    if (gesto.current || e.button) return
+    if (e.isPrimary) dosDedos.current = false
+    if (gesto.current || dosDedos.current || e.button) return
     const { r, salto } = situar(e)
     gesto.current = {
       puntero: e.pointerId,
@@ -140,8 +153,16 @@ export function Puntuar({ notas, sel, onSel, onNota, onTerminar }: Props) {
   const vista = `${-tam.w / 2} ${-tam.h} ${tam.w} ${tam.h}`
   return (
     <main className="puntuar" style={{ background: area.tonos[0] }}>
-      <div ref={zona} className="zona" data-testid="zona" onPointerDown={bajar} onPointerMove={arrastrar} onPointerUp={levantar} onPointerCancel={levantar}>
+      <div ref={zona} className="zona" data-testid="zona" {...pellizcar} onPointerDown={bajar} onPointerMove={arrastrar} onPointerUp={levantar} onPointerCancel={levantar}>
         <header>
+          <div className="barra">
+            <button aria-label="Ver la rueda completa" onClick={onCompleta}>
+              <IconoRueda />
+            </button>
+            <button aria-label="Exportar" onClick={onExportar}>
+              <IconoExportar />
+            </button>
+          </div>
           <div className="puntos" role="img" aria-label={`${Object.keys(notas).length} de ${TOTAL} áreas puntuadas`}>
             {AREAS.map((a, i) => (
               <span key={a.id} style={{ width: i === sel ? 24 : 8, background: notas[a.id] ? a.tonos[2] : '#cfcad2' }} />
@@ -194,6 +215,7 @@ export function Puntuar({ notas, sel, onSel, onNota, onTerminar }: Props) {
       </div>
       {/* Fuera de la zona táctil: ni el gesto pulsa el botón ni el botón frena el gesto. */}
       <footer>
+        {aviso}
         <button className="principal" onClick={() => (completa ? onTerminar() : ir(siguienteVacia(notas, sel)))}>
           {completa ? 'Ver mi rueda' : 'Siguiente'}
         </button>
