@@ -1,7 +1,8 @@
 import { App as Nativa } from '@capacitor/app'
 import { useCallback, useEffect, useState } from 'react'
-import { cerrar, elegirPaso, nueva, puntuar, registroActual, registroAnterior, VACIO, type Datos } from './domain/valoracion'
+import { cerrar, elegirPaso, estaCompleta, nueva, puntuar, registroActual, registroAnterior, VACIO, type Datos } from './domain/valoracion'
 import { Completa } from './pantallas/Completa'
+import { Pendientes } from './pantallas/Pendientes'
 import { Puntuar } from './pantallas/Puntuar'
 import { Resultado } from './pantallas/Resultado'
 import { useExportar } from './pantallas/useExportar'
@@ -12,6 +13,7 @@ export default function App() {
   const [datos, setDatos] = useState<Datos | null>(null)
   const [sel, setSel] = useState(0)
   const [vista, setVista] = useState<'puntuar' | 'completa' | 'resultado'>('puntuar')
+  const [pendientes, setPendientes] = useState(false)
   const { exportar, aviso } = useExportar()
 
   useEffect(() => {
@@ -32,9 +34,13 @@ export default function App() {
 
   // Botón Atrás de Android: las demás vistas vuelven a la selección; desde ella se sale.
   useEffect(() => {
-    const oyente = Nativa.addListener('backButton', () => (vista === 'puntuar' ? void Nativa.exitApp() : setVista('puntuar')))
+    const oyente = Nativa.addListener('backButton', () => {
+      if (pendientes) setPendientes(false)
+      else if (vista !== 'puntuar') setVista('puntuar')
+      else void Nativa.exitApp()
+    })
     return () => void oyente.then((o) => o.remove())
-  }, [vista])
+  }, [vista, pendientes])
 
   if (!datos) return null
   const registro = registroActual(datos)
@@ -59,22 +65,41 @@ export default function App() {
       />
     )
 
-  // La hoja sale con lo que haya en pantalla, aunque la rueda esté a medias o corregida sin cerrar.
-  const exportarBorrador = () =>
+  // La hoja sale con lo que haya en pantalla, aunque se haya corregido una rueda ya cerrada.
+  const exportarBorrador = () => {
+    const notas = datos.borrador
+    if (!estaCompleta(notas)) return setPendientes(true)
     exportar(
       exportarRueda(
-        { fecha: registro?.fecha ?? new Date().toISOString(), notas: datos.borrador, paso: registro?.paso },
+        { fecha: registro?.fecha ?? new Date().toISOString(), notas, paso: registro?.paso },
         registro ? registroAnterior(datos) : datos.historial.at(-1),
       ),
     )
+  }
+  const modal = pendientes && (
+    <Pendientes
+      notas={datos.borrador}
+      onCerrar={() => setPendientes(false)}
+      onIr={(i) => {
+        setPendientes(false)
+        setSel(i)
+        setVista('puntuar')
+      }}
+    />
+  )
 
   if (vista === 'completa')
-    return <Completa notas={datos.borrador} onVolver={() => setVista('puntuar')} onExportar={exportarBorrador} aviso={aviso} />
+    return <Completa notas={datos.borrador} onVolver={() => setVista('puntuar')} onExportar={exportarBorrador} aviso={<>{aviso}{modal}</>} />
   return (
     <Puntuar
       onCompleta={() => setVista('completa')}
       onExportar={exportarBorrador}
-      aviso={aviso}
+      aviso={
+        <>
+          {aviso}
+          {modal}
+        </>
+      }
       notas={datos.borrador}
       sel={sel}
       onSel={setSel}

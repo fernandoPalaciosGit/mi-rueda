@@ -29,6 +29,7 @@ describe('gestos de la rueda', () => {
     expect(pasosAlSoltar(-250, 0)).toBe(2)
     expect(pasosAlSoltar(-30, 0)).toBe(0)
     expect(pasosAlSoltar(-30, -0.8)).toBe(1)
+    expect(pasosAlSoltar(-120, -2)).toBe(4)
   })
   it('gira por el camino corto', () => {
     expect(distancia(7, 0, 8)).toBe(1)

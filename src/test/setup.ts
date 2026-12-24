@@ -11,4 +11,11 @@ beforeEach(() => {
     disconnect() {}
   } as unknown as typeof ResizeObserver
 })
+// jsdom no implementa los diálogos modales.
+HTMLDialogElement.prototype.showModal ??= function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.close ??= function () {
+  this.open = false
+}
 afterEach(cleanup)

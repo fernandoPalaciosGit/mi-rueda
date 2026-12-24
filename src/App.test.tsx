@@ -1,22 +1,24 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { createEvent, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import App from './App'
 import { AREAS } from './data/areas'
 import { exportarRueda } from './servicios/exportar'
-import { vibrar } from './servicios/vibracion'
+import { vibrar, vibrarCasilla } from './servicios/vibracion'
 
-vi.mock('./servicios/vibracion', () => ({ vibrar: vi.fn() }))
+vi.mock('./servicios/vibracion', () => ({ vibrar: vi.fn(), vibrarCasilla: vi.fn() }))
 vi.mock('./servicios/exportar', () => ({ exportarRueda: vi.fn(() => Promise.resolve()), exportarEnBlanco: vi.fn() }))
 beforeEach(() => vi.clearAllMocks())
 
 const titulo = () => screen.getByRole('heading', { level: 1 }).textContent
+// Arrastre lento: con 200 ms entre eventos no hay impulso al soltar.
 const arrastrar = (el: Element, x: number, y: number, dx: number, dy: number) => {
-  const base = { pointerId: 1, button: 0 }
-  fireEvent.pointerDown(el, { ...base, clientX: x, clientY: y })
-  fireEvent.pointerMove(el, { ...base, clientX: x + dx / 2, clientY: y + dy / 2 })
-  fireEvent.pointerMove(el, { ...base, clientX: x + dx, clientY: y + dy })
-  fireEvent.pointerUp(el, { ...base, clientX: x + dx, clientY: y + dy })
+  const pasos = [['pointerDown', 0], ['pointerMove', 0.5], ['pointerMove', 1], ['pointerUp', 1]] as const
+  pasos.forEach(([tipo, t], i) => {
+    const e = createEvent[tipo](el, { pointerId: 1, isPrimary: true, button: 0, clientX: x + dx * t, clientY: y + dy * t })
+    Object.defineProperty(e, 'timeStamp', { value: 1000 + i * 200 })
+    fireEvent(el, e)
+  })
 }
 
 it('Siguiente está fuera de la zona de la rueda y no arrastra', async () => {
@@ -29,11 +31,12 @@ it('Siguiente está fuera de la zona de la rueda y no arrastra', async () => {
   expect(titulo()).toBe('Amistad')
 })
 
-it('deslizar en horizontal sobre el título gira la rueda y no puntúa', async () => {
+it('deslizar en horizontal por encima de la rueda la gira la rueda y no puntúa', async () => {
   render(<App />)
-  arrastrar(await screen.findByRole('heading', { level: 1 }), 200, 60, -130, 8)
+  const zona = await screen.findByTestId('zona')
+  arrastrar(zona, 200, 60, -130, 8)
   expect(titulo()).toBe('Amistad')
-  arrastrar(screen.getByRole('heading', { level: 1 }), 200, 60, 130, 8)
+  arrastrar(zona, 200, 60, 130, 8)
   expect(titulo()).toBe('Familia')
   expect(vibrar).not.toHaveBeenCalled()
 })
@@ -96,17 +99,42 @@ it('juntar los dedos abre la rueda completa y separarlos vuelve, sin tocar notas
   expect(vibrar).toHaveBeenCalledTimes(1)
 })
 
-it('exporta desde la selección y desde la rueda completa', async () => {
+const guardar = (notas: Record<string, number>) =>
+  localStorage.setItem('CapacitorStorage.mi-rueda', JSON.stringify({ v: 1, borrador: notas, actual: null, historial: [] }))
+const llena = Object.fromEntries(AREAS.map((a) => [a.id, 5]))
+
+it('exporta una rueda completa desde la selección y desde la rueda entera', async () => {
+  guardar(llena)
   render(<App />)
-  await userEvent.click(await screen.findByRole('button', { name: 'Sumar un punto' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Exportar' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Exportar' }))
   await userEvent.click(screen.getByRole('button', { name: 'Ver la rueda completa' }))
   await userEvent.click(screen.getByRole('button', { name: 'Exportar' }))
-  const hojas = vi.mocked(exportarRueda).mock.calls.map(([h]) => h.notas)
-  expect(hojas).toEqual([{ familia: 1 }, { familia: 1 }])
+  expect(vi.mocked(exportarRueda).mock.calls.map(([h]) => h.notas)).toEqual([llena, llena])
+})
+
+it('con áreas pendientes no exporta: invita a seguir y lleva a la que falta', async () => {
+  const { ocio: _ocio, dinero: _dinero, ...notas } = llena
+  guardar(notas)
+  render(<App />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Ver la rueda completa' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Exportar' }))
+  expect(screen.getByRole('dialog')).toHaveAccessibleName('Te faltan 2 áreas por pensar')
+  expect(exportarRueda).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByRole('button', { name: 'Seguir por Ocio' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(titulo()).toBe('Ocio')
+})
+
+it('da un golpe de ruleta por cada casilla que pasa', async () => {
+  render(<App />)
+  arrastrar(await screen.findByTestId('zona'), 300, 60, -240, 0)
+  expect(titulo()).toBe('Pareja y afecto')
+  expect(vibrarCasilla).toHaveBeenCalledTimes(2)
+  expect(vibrar).not.toHaveBeenCalled()
 })
 
 it('avisa si la hoja no se puede crear', async () => {
+  guardar(llena)
   vi.mocked(exportarRueda).mockRejectedValueOnce(new Error('sin espacio'))
   render(<App />)
   await userEvent.click(await screen.findByRole('button', { name: 'Exportar' }))

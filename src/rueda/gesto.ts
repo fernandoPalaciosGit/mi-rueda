@@ -38,12 +38,11 @@ export function decidir(dx: number, dy: number, enQuesito: boolean): Intencion |
 
 export const nivelEn = (r: number, { r0, R }: Medidas) => acotar(Math.ceil(((r - r0) / (R - r0)) * 10))
 
-/** Áreas que avanza la rueda al soltar. Un gesto corto pero rápido también pasa una. */
-export function pasosAlSoltar(dx: number, velocidad: number): number {
-  const pasos = Math.round(-dx / PX_POR_AREA)
-  if (pasos === 0 && Math.abs(velocidad) > 0.35 && Math.abs(dx) > 18) return dx < 0 ? 1 : -1
-  return pasos || 0
-}
+/**
+ * Áreas que avanza la rueda al soltar. Cuenta lo arrastrado y el impulso (px/ms):
+ * un gesto corto pero rápido pasa una y un buen lanzamiento, varias.
+ */
+export const pasosAlSoltar = (dx: number, velocidad: number) => Math.round(-(dx + Math.max(-3, Math.min(3, velocidad)) * 150) / PX_POR_AREA) || 0
 
 /** Cuánto deben cambiar los dedos de separación para contar como pellizco. */
 export const FACTOR_PELLIZCO = 1.2

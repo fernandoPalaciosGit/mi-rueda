@@ -1,13 +1,13 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { AREAS, TOTAL, type AreaId } from '../data/areas'
 import { estaCompleta, siguienteVacia, type Notas } from '../domain/valoracion'
 import { decidir, dentro, nivelEn, pasosAlSoltar, polar, PX_POR_AREA, type Intencion, type Medidas } from '../rueda/gesto'
-import { modulo } from '../rueda/geometria'
+import { distancia, modulo } from '../rueda/geometria'
 import { Quesitos } from '../rueda/Quesitos'
 import { useGiro } from '../rueda/useGiro'
 import { usePellizco } from '../rueda/usePellizco'
 import { IconoExportar, IconoRueda } from './iconos'
-import { vibrar } from '../servicios/vibracion'
+import { vibrar, vibrarCasilla } from '../servicios/vibracion'
 
 interface Props {
   notas: Notas
@@ -41,10 +41,12 @@ export function Puntuar({ notas, sel, onSel, onNota, onTerminar, onCompleta, onE
   const escena = useRef<HTMLDivElement>(null)
   const gesto = useRef<Gesto | null>(null)
   const [tam, setTam] = useState({ w: 390, h: 480 })
-  const { pos, pulso, mover, soltar, latir } = useGiro(sel)
+  const { pos, pulso, golpe, mover, soltar, latir } = useGiro(sel, vibrarCasilla)
+  const [sentido, setSentido] = useState(1)
   const dosDedos = useRef(false)
   const pellizcar = usePellizco('juntar', onCompleta, () => {
     // El primer dedo pudo empezar a girar: la rueda vuelve a su sitio.
+    if (gesto.current) ir(gesto.current.sel)
     gesto.current = null
     dosDedos.current = true
     soltar()
@@ -73,7 +75,12 @@ export function Puntuar({ notas, sel, onSel, onNota, onTerminar, onCompleta, onE
     vibrar(v)
     latir()
   }
-  const ir = (i: number) => onSel(modulo(i, TOTAL))
+  function ir(i: number) {
+    const destino = modulo(i, TOTAL)
+    if (destino === sel) return
+    setSentido(Math.sign(distancia(sel, destino, TOTAL)))
+    onSel(destino)
+  }
 
   /** La rueda asoma por abajo: su centro coincide con el borde inferior de la escena. */
   const situar = (e: PointerEvent) => {
@@ -116,7 +123,11 @@ export function Puntuar({ notas, sel, onSel, onNota, onTerminar, onCompleta, onE
     if (dt > 0) g.velocidad = (e.clientX - g.ultimaX) / dt
     g.ultimaX = e.clientX
     g.ultimoT = e.timeStamp
-    if (g.intencion === 'girar') mover(g.sel - dx / PX_POR_AREA)
+    if (g.intencion === 'girar') {
+      const destino = g.sel - dx / PX_POR_AREA
+      mover(destino)
+      ir(Math.round(destino))
+    }
     if (g.intencion === 'puntuar') poner(nivelEn(r, m))
   }
 
@@ -127,8 +138,9 @@ export function Puntuar({ notas, sel, onSel, onNota, onTerminar, onCompleta, onE
     const cancelado = e.type === 'pointercancel'
     if (g.intencion === 'girar') {
       const reciente = e.timeStamp - g.ultimoT < 80
-      if (!cancelado) ir(g.sel + pasosAlSoltar(e.clientX - g.x, reciente ? g.velocidad : 0))
-      soltar()
+      const velocidad = reciente && !cancelado ? g.velocidad : 0
+      ir(cancelado ? g.sel : g.sel + pasosAlSoltar(e.clientX - g.x, velocidad))
+      soltar(velocidad)
       return
     }
     if (g.intencion || g.enBoton || cancelado) return
@@ -168,8 +180,10 @@ export function Puntuar({ notas, sel, onSel, onNota, onTerminar, onCompleta, onE
               <span key={a.id} style={{ width: i === sel ? 24 : 8, background: notas[a.id] ? a.tonos[2] : '#cfcad2' }} />
             ))}
           </div>
-          <h1>{area.nombre}</h1>
-          <p>{area.pregunta}</p>
+          <div key={area.id} className="titulo" style={{ '--sentido': sentido } as CSSProperties}>
+            <h1>{area.nombre}</h1>
+            <p>{area.pregunta}</p>
+          </div>
           <div className="marcador">
             <button aria-label="Restar un punto" onClick={() => poner((nota ?? 2) - 1)}>
               −
@@ -203,6 +217,14 @@ export function Puntuar({ notas, sel, onSel, onNota, onTerminar, onCompleta, onE
           </nav>
           <svg viewBox={vista} aria-hidden="true">
             <Quesitos notas={notas} R={R} r0={R0} pos={pos} activa={sel} pulso={pulso} etiquetas="vecinas" />
+            {/* Lengüeta de ruleta: la casilla que pasa la empuja y vuelve sola. */}
+            <path
+              d="M-9 -13a9 9 0 0 1 18 0C9 -5 3 3 0 12C-3 3 -9 -5 -9 -13Z"
+              fill="#1d1b20"
+              stroke="#fff"
+              strokeWidth={2.5}
+              transform={`translate(0 ${-R}) rotate(${(golpe * 32).toFixed(1)} 0 -13)`}
+            />
           </svg>
           {(['izquierda', 'derecha'] as const).map((lado) => (
             <div key={lado} className={`velo ${lado}`} style={{ background: area.tonos[0] }} aria-hidden="true">

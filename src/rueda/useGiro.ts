@@ -1,35 +1,67 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { TOTAL } from '../data/areas'
-import { distancia } from './geometria'
+import { distancia, modulo } from './geometria'
+import { PX_POR_AREA } from './gesto'
 
 const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Anima la posición de la rueda hacia el área elegida y la onda que deja cada nivel. */
-export function useGiro(sel: number) {
-  const [cuadro, setCuadro] = useState({ pos: sel, pulso: 0 })
-  const vivo = useRef({ pos: sel, pulso: 0, sel, sujeta: false, raf: 0 })
+// Muelle algo suelto: la rueda se pasa un poco de la casilla y vuelve, como una ruleta al pararse.
+const RIGIDEZ = 170
+const FRENO = 17
+const IMPULSO_MAX = 14
+
+/**
+ * Lleva la rueda al área elegida y anima la onda de cada nota y la lengüeta.
+ * `onCasilla` se llama cada vez que una casilla pasa por delante, al arrastrar o al girar sola.
+ */
+export function useGiro(sel: number, onCasilla: () => void) {
+  const [cuadro, setCuadro] = useState({ pos: sel, pulso: 0, golpe: 0 })
+  const vivo = useRef({ pos: sel, vel: 0, pulso: 0, golpe: 0, casilla: sel, sel, sujeta: false, raf: 0, t: 0 })
+  const avisar = useRef(onCasilla)
+  useEffect(() => {
+    avisar.current = onCasilla
+  })
+
+  const pintar = useCallback(() => {
+    const m = vivo.current
+    const casilla = modulo(Math.round(m.pos), TOTAL)
+    if (casilla !== m.casilla) {
+      m.golpe = Math.sign(distancia(m.casilla, casilla, TOTAL))
+      m.casilla = casilla
+      avisar.current()
+    }
+    if (sinMovimiento()) m.golpe = 0
+    setCuadro({ pos: m.pos, pulso: m.pulso, golpe: m.golpe })
+  }, [])
 
   const animar = useCallback(() => {
     const m = vivo.current
     cancelAnimationFrame(m.raf)
-    const paso = () => {
+    m.t = 0
+    const paso = (t: number) => {
       const quieto = sinMovimiento()
+      const dt = m.t ? Math.min(0.032, (t - m.t) / 1000) : 1 / 60
+      m.t = t
       let sigue = false
       if (!m.sujeta) {
         const d = distancia(m.pos, m.sel, TOTAL)
-        if (quieto || Math.abs(d) < 0.002) m.pos = m.sel
-        else {
-          m.pos += d * 0.2
+        m.vel += (d * RIGIDEZ - m.vel * FRENO) * dt
+        if (quieto || (Math.abs(d) < 0.003 && Math.abs(m.vel) < 0.03)) {
+          m.pos = m.sel
+          m.vel = 0
+        } else {
+          m.pos += m.vel * dt
           sigue = true
         }
       }
-      m.pulso = quieto || m.pulso < 0.02 ? 0 : m.pulso * 0.9
-      if (m.pulso) sigue = true
-      setCuadro({ pos: m.pos, pulso: m.pulso })
-      if (sigue) m.raf = requestAnimationFrame(paso)
+      const apagar = (v: number, ritmo: number) => (quieto || Math.abs(v) < 0.02 ? 0 : v * Math.exp(-ritmo * dt))
+      m.pulso = apagar(m.pulso, 6.3)
+      m.golpe = apagar(m.golpe, 14)
+      pintar()
+      if (sigue || m.pulso || m.golpe) m.raf = requestAnimationFrame(paso)
     }
     m.raf = requestAnimationFrame(paso)
-  }, [])
+  }, [pintar])
 
   useEffect(() => {
     vivo.current.sel = sel
@@ -41,16 +73,29 @@ export function useGiro(sel: number) {
     return () => cancelAnimationFrame(m.raf)
   }, [])
 
-  const mover = useCallback((pos: number) => {
-    vivo.current.sujeta = true
-    vivo.current.pos = pos
-    setCuadro((c) => ({ ...c, pos }))
-  }, [])
+  const mover = useCallback(
+    (pos: number) => {
+      const m = vivo.current
+      m.sujeta = true
+      m.pos = pos
+      m.vel = 0
+      const antes = m.casilla
+      pintar()
+      if (m.casilla !== antes) animar()
+    },
+    [pintar, animar],
+  )
 
-  const soltar = useCallback(() => {
-    vivo.current.sujeta = false
-    animar()
-  }, [animar])
+  /** Suelta la rueda con el impulso del dedo, en px/ms. */
+  const soltar = useCallback(
+    (velocidad = 0) => {
+      const m = vivo.current
+      m.sujeta = false
+      m.vel = Math.max(-IMPULSO_MAX, Math.min(IMPULSO_MAX, (-velocidad * 1000) / PX_POR_AREA))
+      animar()
+    },
+    [animar],
+  )
 
   const latir = useCallback(() => {
     vivo.current.pulso = 1
