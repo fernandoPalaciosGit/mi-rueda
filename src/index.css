@@ -129,6 +129,8 @@ button:disabled { color: #757079; cursor: default; }
 .dialogo textarea { margin: 14px 0; }
 .dialogo .discreto { margin-top: 6px; }
 .dialogo p + .boton { margin-top: 22px; }
+.dialogo .acciones { margin-top: 22px; }
+.acciones .boton:only-child { grid-column: 1 / -1; }
 .fichas { list-style: none; margin: 18px 0 22px; display: flex; flex-wrap: wrap; gap: 8px; }
 @keyframes deslizar { from { transform: translateY(var(--desde)); } }
 

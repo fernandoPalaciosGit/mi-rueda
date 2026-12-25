@@ -3,11 +3,17 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import App from './App'
 import { AREAS } from './data/areas'
-import { exportarEnBlanco, exportarRueda } from './servicios/exportar'
+import { compartir, crearEnBlanco, descargar, exportarRueda, opcionesHoja } from './servicios/exportar'
 import { vibrar, vibrarCasilla } from './servicios/vibracion'
 
 vi.mock('./servicios/vibracion', () => ({ vibrar: vi.fn(), vibrarCasilla: vi.fn() }))
-vi.mock('./servicios/exportar', () => ({ exportarRueda: vi.fn(() => Promise.resolve()), exportarEnBlanco: vi.fn(() => Promise.resolve()) }))
+vi.mock('./servicios/exportar', () => ({
+  exportarRueda: vi.fn(() => Promise.resolve()),
+  crearEnBlanco: vi.fn(() => Promise.resolve({ nombre: 'hoja.pdf' })),
+  descargar: vi.fn(),
+  compartir: vi.fn(() => Promise.resolve()),
+  opcionesHoja: vi.fn(() => ({ descargar: true, compartir: true })),
+}))
 beforeEach(() => vi.clearAllMocks())
 
 const titulo = () => screen.getByRole('heading', { level: 1 }).textContent
@@ -188,13 +194,36 @@ it('en el resumen, deslizar en vertical o hacia la izquierda no vuelve', async (
   expect(resumen).toBeInTheDocument()
 })
 
-it('la hoja en blanco se pide desde el centro de la rueda', async () => {
+const abrirPapel = async () => {
   render(<App />)
   await userEvent.click(await screen.findByRole('button', { name: 'Hoja en blanco para colorear' }))
-  expect(exportarEnBlanco).not.toHaveBeenCalled()
-  await userEvent.click(screen.getByRole('button', { name: 'Descargar la hoja' }))
-  expect(exportarEnBlanco).toHaveBeenCalledOnce()
+}
+
+it('la hoja en blanco se descarga o se comparte, cada cosa con su botón', async () => {
+  await abrirPapel()
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar' }))
+  expect(descargar).toHaveBeenCalledOnce()
+  expect(compartir).not.toHaveBeenCalled()
   expect(screen.queryByRole('dialog')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Hoja en blanco para colorear' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Compartir' }))
+  expect(compartir).toHaveBeenCalledOnce()
+  expect(descargar).toHaveBeenCalledOnce()
+})
+
+it('donde no se puede descargar, un solo botón lo dice', async () => {
+  vi.mocked(opcionesHoja).mockReturnValueOnce({ descargar: false, compartir: true })
+  await abrirPapel()
+  expect(screen.queryByRole('button', { name: 'Descargar' })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar o compartir' }))
+  expect(compartir).toHaveBeenCalledOnce()
+})
+
+it('avisa si la hoja en blanco no se puede crear', async () => {
+  vi.mocked(crearEnBlanco).mockRejectedValueOnce(new Error('sin conexión'))
+  await abrirPapel()
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar' }))
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
 })
 
 const conHistorial = () => {

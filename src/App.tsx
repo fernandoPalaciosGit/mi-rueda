@@ -14,7 +14,7 @@ import { Papel } from './pantallas/Papel'
 import { useExportar } from './pantallas/useExportar'
 import { useVista } from './pantallas/useVista'
 import { almacen } from './servicios/almacen'
-import { exportarEnBlanco, exportarRueda } from './servicios/exportar'
+import { exportarRueda } from './servicios/exportar'
 
 export default function App() {
   const [datos, setDatos] = useState<Datos | null>(null)
@@ -140,13 +140,7 @@ export default function App() {
         onCerrar={cerrarDialogo}
       />
     ) : dialogo === 'papel' ? (
-      <Papel
-        onCerrar={cerrarDialogo}
-        onDescargar={() => {
-          cerrarDialogo()
-          exportar(exportarEnBlanco())
-        }}
-      />
+      <Papel onCerrar={cerrarDialogo} onEntregar={exportar} />
     ) : null
 
   if (vista === 'completa')

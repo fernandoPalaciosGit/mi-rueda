@@ -6,6 +6,12 @@ export const IconoExportar = () => (
   </svg>
 )
 
+export const IconoDescargar = () => (
+  <svg {...trazo}>
+    <path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 20h16" />
+  </svg>
+)
+
 export const IconoNueva = () => (
   <svg {...trazo}>
     <path d="M12 5v14M5 12h14" />
