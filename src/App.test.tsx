@@ -201,6 +201,9 @@ const abrirPapel = async () => {
 
 it('la hoja en blanco se descarga o se comparte, cada cosa con su botón', async () => {
   await abrirPapel()
+  await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Hoja en blanco para colorear' }))
   await userEvent.click(screen.getByRole('button', { name: 'Descargar' }))
   expect(descargar).toHaveBeenCalledOnce()
   expect(compartir).not.toHaveBeenCalled()

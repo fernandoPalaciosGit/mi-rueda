@@ -20,7 +20,7 @@ export function Pendientes({ notas, onIr, onCerrar }: Props) {
   const faltan = AREAS.flatMap((area, i) => (notas[area.id] === undefined ? [{ area, i }] : []))
   const [titulo, texto] = mensaje(faltan.length)
   return (
-    <Dialogo titulo={titulo} onCerrar={onCerrar}>
+    <Dialogo titulo={titulo} conX onCerrar={onCerrar}>
       <p>{texto}</p>
       <ul className="fichas">
         {faltan.map(({ area, i }) => (
@@ -33,9 +33,6 @@ export function Pendientes({ notas, onIr, onCerrar }: Props) {
       </ul>
       <button className="boton principal" autoFocus onClick={() => onIr(faltan[0].i)}>
         {faltan.length === TOTAL ? 'Empezar' : 'Seguir'} por {faltan[0].area.nombre}
-      </button>
-      <button className="boton discreto" onClick={onCerrar}>
-        Ahora no
       </button>
     </Dialogo>
   )

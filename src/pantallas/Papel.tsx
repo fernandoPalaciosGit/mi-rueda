@@ -22,7 +22,7 @@ export function Papel({ onEntregar, onCerrar }: Props) {
     onEntregar((hoja.current ?? crearEnBlanco()).then(accion))
   }
   return (
-    <Dialogo titulo="La rueda de la vida, en papel" onCerrar={onCerrar}>
+    <Dialogo titulo="La rueda de la vida, en papel" conX onCerrar={onCerrar}>
       <p>Un ejercicio para ver de un vistazo cómo estás en cada parte de tu vida. Imprímela, coloréala a tu ritmo y llévala al grupo.</p>
       <div className="acciones">
         {opciones.descargar && (
@@ -38,9 +38,6 @@ export function Papel({ onEntregar, onCerrar }: Props) {
           </button>
         )}
       </div>
-      <button className="boton discreto" onClick={onCerrar}>
-        Ahora no
-      </button>
     </Dialogo>
   )
 }

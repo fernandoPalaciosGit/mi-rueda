@@ -125,6 +125,8 @@ button:disabled { color: #757079; cursor: default; }
 .dialogo[open] { animation: deslizar 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .dialogo::backdrop { background: rgb(29 27 32 / 0.45); }
 .dialogo h2 { font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.con-x h2 { padding-right: 48px; }
+.cerrar { position: absolute; top: 16px; right: 16px; background: var(--superficie); }
 .dialogo p, .dialogo label { display: block; margin-top: 10px; color: var(--suave); }
 .dialogo textarea { margin: 14px 0; }
 .dialogo .discreto { margin-top: 6px; }

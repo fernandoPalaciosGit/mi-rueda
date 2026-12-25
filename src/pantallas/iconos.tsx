@@ -24,6 +24,12 @@ export const IconoBorrar = () => (
   </svg>
 )
 
+export const IconoCerrar = () => (
+  <svg {...trazo}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+)
+
 export const IconoVolver = () => (
   <svg {...trazo}>
     <path d="M15 5l-7 7 7 7" />
