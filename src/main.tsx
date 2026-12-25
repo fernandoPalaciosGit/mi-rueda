@@ -1,4 +1,4 @@
-import '@fontsource-variable/roboto-flex'
+import '@fontsource-variable/nunito'
 import { Capacitor } from '@capacitor/core'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

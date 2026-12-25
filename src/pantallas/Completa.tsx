@@ -3,7 +3,8 @@ import { AREAS, TOTAL } from '../data/areas'
 import type { Notas } from '../domain/valoracion'
 import { Quesitos } from '../rueda/Quesitos'
 import { usePellizco } from '../rueda/usePellizco'
-import { IconoVolver } from './iconos'
+import { EnlaceBorrar } from './Borrar'
+import { IconoExportar, IconoVolver } from './iconos'
 import { useDeslizarAtras } from './useDeslizarAtras'
 
 interface Props {
@@ -13,11 +14,12 @@ interface Props {
   onEvolucion: () => void
   onVolver: () => void
   onExportar: () => void
+  onBorrar: () => void
   aviso: ReactNode
 }
 
 /** La rueda entera, solo para mirarla: ni gira ni puntúa. */
-export function Completa({ notas, guardadas, onEvolucion, onVolver, onExportar, aviso }: Props) {
+export function Completa({ notas, guardadas, onEvolucion, onVolver, onExportar, onBorrar, aviso }: Props) {
   const pellizcar = usePellizco('separar', onVolver)
   const atras = useDeslizarAtras(onVolver)
   const hechas = AREAS.filter((a) => notas[a.id])
@@ -25,7 +27,7 @@ export function Completa({ notas, guardadas, onEvolucion, onVolver, onExportar, 
   return (
     <main className="completa" data-testid="completa" {...pellizcar} {...atras}>
       <header>
-        <button className="volver" aria-label="Volver a la rueda" onClick={onVolver}>
+        <button className="icono" aria-label="Volver a la rueda" onClick={onVolver}>
           <IconoVolver />
         </button>
         <h1>Mi rueda de la vida</h1>
@@ -38,11 +40,12 @@ export function Completa({ notas, guardadas, onEvolucion, onVolver, onExportar, 
       </div>
       <footer>
         {aviso}
-        <button className="principal" onClick={onExportar}>
+        <button className="boton principal" onClick={onExportar}>
+          <IconoExportar />
           Exportar
         </button>
         {guardadas > 1 ? (
-          <button className="secundario" onClick={onEvolucion}>
+          <button className="boton secundario" onClick={onEvolucion}>
             Ver cómo ha ido cambiando
           </button>
         ) : (
@@ -50,6 +53,7 @@ export function Completa({ notas, guardadas, onEvolucion, onVolver, onExportar, 
             {guardadas ? 'Ya tienes una rueda guardada. Con la siguiente' : 'Cuando termines dos ruedas'}, aquí verás cómo ha ido cambiando.
           </p>
         )}
+        {(hechas.length > 0 || guardadas > 0) && <EnlaceBorrar onClick={onBorrar} />}
       </footer>
     </main>
   )

@@ -22,19 +22,19 @@ export function Pendientes({ notas, onIr, onCerrar }: Props) {
   return (
     <Dialogo titulo={titulo} onCerrar={onCerrar}>
       <p>{texto}</p>
-      <ul className="pendientes">
+      <ul className="fichas">
         {faltan.map(({ area, i }) => (
           <li key={area.id}>
-            <button style={{ background: area.tonos[1] }} onClick={() => onIr(i)}>
+            <button className="ficha" style={{ background: area.tonos[1] }} onClick={() => onIr(i)}>
               {area.nombre}
             </button>
           </li>
         ))}
       </ul>
-      <button className="principal" autoFocus onClick={() => onIr(faltan[0].i)}>
+      <button className="boton principal" autoFocus onClick={() => onIr(faltan[0].i)}>
         {faltan.length === TOTAL ? 'Empezar' : 'Seguir'} por {faltan[0].area.nombre}
       </button>
-      <button className="texto" onClick={onCerrar}>
+      <button className="boton discreto" onClick={onCerrar}>
         Ahora no
       </button>
     </Dialogo>

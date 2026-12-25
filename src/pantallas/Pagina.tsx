@@ -16,7 +16,7 @@ export function Pagina({ titulo, volverA, onVolver, id, children }: Props) {
   return (
     <main className="resultado" data-testid={id} {...atras}>
       <header>
-        <button aria-label={volverA} onClick={onVolver}>
+        <button className="icono" aria-label={volverA} onClick={onVolver}>
           <IconoVolver />
         </button>
         <span>{titulo}</span>

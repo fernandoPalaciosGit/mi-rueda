@@ -27,7 +27,7 @@ export function Motivo({ area, nota, motivo, onCambio, onCerrar }: Props) {
         style={{ borderColor: area.tonos[2] }}
         onChange={(e) => onCambio(e.target.value)}
       />
-      <button className="principal" onClick={onCerrar}>
+      <button className="boton principal" onClick={onCerrar}>
         Listo
       </button>
     </Dialogo>

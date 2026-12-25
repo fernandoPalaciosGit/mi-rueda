@@ -6,6 +6,18 @@ export const IconoExportar = () => (
   </svg>
 )
 
+export const IconoNueva = () => (
+  <svg {...trazo}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+)
+
+export const IconoBorrar = () => (
+  <svg {...trazo} width={20} height={20}>
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+  </svg>
+)
+
 export const IconoVolver = () => (
   <svg {...trazo}>
     <path d="M15 5l-7 7 7 7" />

@@ -86,7 +86,7 @@ export function Evolucion({ historial, onArea, onComoFue, onVolver }: Props) {
           <ul>
             {c.iguales.map(({ area, ahora: n }) => (
               <li key={area.id}>
-                <button style={{ background: area.tonos[1] }} onClick={() => onArea(area.id)}>
+                <button className="ficha" style={{ background: area.tonos[1] }} onClick={() => onArea(area.id)}>
                   {area.nombre} {n}
                 </button>
               </li>
@@ -101,7 +101,7 @@ export function Evolucion({ historial, onArea, onComoFue, onVolver }: Props) {
           <strong>{antes.paso}</strong>
           <div role="group" aria-label="¿Cómo fue?">
             {COMO_FUE.map((v) => (
-              <button key={v} aria-pressed={antes.comoFue === v} onClick={() => onComoFue(antes.id, v)}>
+              <button key={v} className="ficha" aria-pressed={antes.comoFue === v} onClick={() => onComoFue(antes.id, v)}>
                 {RESPUESTAS[v].texto}
               </button>
             ))}

@@ -1,9 +1,10 @@
-import { useState } from 'react'
 import { AREAS } from '../data/areas'
 import { concluir, type AreaConNota } from '../domain/conclusiones'
 import { MAX_PASO, type Registro } from '../domain/valoracion'
 import { Quesitos } from '../rueda/Quesitos'
 import { exportarRueda } from '../servicios/exportar'
+import { EnlaceBorrar } from './Borrar'
+import { IconoExportar, IconoNueva } from './iconos'
 import { Pagina } from './Pagina'
 import { useExportar } from './useExportar'
 
@@ -38,7 +39,6 @@ export function Resultado({ registro, anterior, onPaso, onEvolucion, onVolver, o
   const ideas: readonly string[] = c.foco.pasos
   const propio = registro.paso && !ideas.includes(registro.paso) ? registro.paso : ''
   const motivos = AREAS.filter((a) => registro.motivos?.[a.id])
-  const [confirmar, setConfirmar] = useState(false)
   return (
     <Pagina id="resultado" titulo="Mi rueda de la vida" volverA="Volver a la rueda" onVolver={onVolver}>
       <h1>{c.titular}</h1>
@@ -49,7 +49,7 @@ export function Resultado({ registro, anterior, onPaso, onEvolucion, onVolver, o
       {anterior && (
         <>
           <p className="pie">La línea de puntos es tu rueda anterior.</p>
-          <button className="secundario" onClick={onEvolucion}>
+          <button className="boton secundario" onClick={onEvolucion}>
             Ver cómo ha ido cambiando
           </button>
         </>
@@ -94,33 +94,21 @@ export function Resultado({ registro, anterior, onPaso, onEvolucion, onVolver, o
         ))}
       </fieldset>
       <div className="acciones">
-        <button className="principal" onClick={() => exportar(exportarRueda(registro, anterior))}>
-          Exportar para el grupo
+        <button className="boton principal" onClick={() => exportar(exportarRueda(registro, anterior))}>
+          <IconoExportar />
+          Exportar
         </button>
-        {motivos.length > 0 && <p className="pie">La hoja incluye tus porqués.</p>}
-        <button className="secundario" onClick={onNueva}>
-          Empezar una rueda nueva
+        <button className="boton principal" onClick={onNueva}>
+          <IconoNueva />
+          Nueva rueda
         </button>
         {aviso}
       </div>
       <p className="pie">
-        Es una foto de hoy para comentarla en el grupo, no un diagnóstico. Tus respuestas se guardan solo en este dispositivo.
+        {motivos.length > 0 ? 'La hoja para el grupo incluye tus porqués.' : 'Exporta la hoja para llevarla al grupo.'} Al empezar otra rueda, esta se queda guardada.
       </p>
-      {confirmar ? (
-        <div className="confirmar" role="group" aria-label="Confirmar borrado">
-          <p>Se borrarán todas tus ruedas. No se puede deshacer.</p>
-          <button className="texto peligro" onClick={onBorrar}>
-            Sí, borrar
-          </button>
-          <button className="texto" onClick={() => setConfirmar(false)}>
-            Cancelar
-          </button>
-        </div>
-      ) : (
-        <button className="texto" onClick={() => setConfirmar(true)}>
-          Borrar mis datos
-        </button>
-      )}
+      <p className="pie">Es una foto de hoy, no un diagnóstico. Tus respuestas se guardan solo en este dispositivo.</p>
+      <EnlaceBorrar onClick={onBorrar} />
     </Pagina>
   )
 }

@@ -4,6 +4,7 @@ import { estaCompleta, siguienteVacia, type Notas } from '../domain/valoracion'
 import { decidir, dentro, nivelEn, pasosAlSoltar, polar, PX_POR_AREA, type Intencion, type Medidas } from '../rueda/gesto'
 import { distancia, modulo } from '../rueda/geometria'
 import { Miniatura } from '../rueda/Miniatura'
+import { Pista } from '../rueda/Pista'
 import { Quesitos } from '../rueda/Quesitos'
 import { useGiro } from '../rueda/useGiro'
 import { usePellizco } from '../rueda/usePellizco'
@@ -47,6 +48,8 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
   const [tam, setTam] = useState({ w: 390, h: 480 })
   const { pos, pulso, golpe, nivel, mover, soltar, latir } = useGiro(sel, notas[AREAS[sel].id] ?? 0, vibrarCasilla)
   const [sentido, setSentido] = useState(1)
+  // La pista acompaña a cada rueda nueva hasta que se desliza un quesito por primera vez.
+  const [aprendido, setAprendido] = useState(() => Object.keys(notas).length > 0)
   const dosDedos = useRef(false)
   const pellizcar = usePellizco('juntar', onCompleta, () => {
     // El primer dedo pudo empezar a girar: la rueda vuelve a su sitio.
@@ -132,7 +135,10 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
       mover(destino)
       ir(Math.round(destino))
     }
-    if (g.intencion === 'puntuar') poner(nivelEn(r, m))
+    if (g.intencion === 'puntuar') {
+      setAprendido(true)
+      poner(nivelEn(r, m))
+    }
   }
 
   const levantar = (e: PointerEvent) => {
@@ -166,16 +172,17 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
     acciones[e.key]()
   }
 
+  const quieta = Math.abs(distancia(pos, sel, TOTAL)) < 0.01
   const vista = `${-tam.w / 2} ${-tam.h} ${tam.w} ${tam.h}`
   return (
     <main className="puntuar" style={{ background: area.tonos[0] }}>
       <div ref={zona} className="zona" data-testid="zona" {...pellizcar} onPointerDown={bajar} onPointerMove={arrastrar} onPointerUp={levantar} onPointerCancel={levantar}>
         <header>
           <div className="barra">
-            <button aria-label="Ver la rueda completa" onClick={onCompleta}>
+            <button className="icono" aria-label="Ver la rueda completa" onClick={onCompleta}>
               <Miniatura notas={notas} />
             </button>
-            <button aria-label="Exportar" onClick={onExportar}>
+            <button className="icono" aria-label="Exportar" onClick={onExportar}>
               <IconoExportar />
             </button>
           </div>
@@ -189,7 +196,7 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
             <p>{area.pregunta}</p>
           </div>
           <div className="marcador">
-            <button aria-label="Restar un punto" onClick={() => poner((nota ?? 2) - 1)}>
+            <button className="icono" aria-label="Restar un punto" onClick={() => poner((nota ?? 2) - 1)}>
               −
             </button>
             <div
@@ -205,7 +212,7 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
             >
               {nota ?? '–'}
             </div>
-            <button aria-label="Sumar un punto" onClick={() => poner((nota ?? 0) + 1)}>
+            <button className="icono" aria-label="Sumar un punto" onClick={() => poner((nota ?? 0) + 1)}>
               +
             </button>
           </div>
@@ -221,6 +228,8 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
           </nav>
           <svg viewBox={vista} aria-hidden="true">
             <Quesitos notas={notas} R={R} r0={R0} pos={pos} activa={sel} nivel={nivel} pulso={pulso} etiquetas="vecinas" />
+            {/* La key la reinicia al medir: una animación en marcha no recoge el recorrido nuevo. */}
+            {!aprendido && !nota && quieta && <Pista key={R} R={R} r0={R0} color={area.tonos[2]} />}
             {/* Lengüeta de ruleta: la casilla que pasa la empuja y vuelve sola. */}
             <path
               d="M-9 -13a9 9 0 0 1 18 0C9 -5 3 3 0 12C-3 3 -9 -5 -9 -13Z"
@@ -245,16 +254,16 @@ export function Puntuar({ notas, sel, onSel, onNota, motivo, onMotivo, onTermina
       {/* Fuera de la zona táctil: ni el gesto pulsa el botón ni el botón frena el gesto. */}
       <footer>
         {aviso}
-        <button className="secundario" disabled={!nota} onClick={onMotivo}>
+        <button className="boton secundario" disabled={!nota} onClick={onMotivo}>
           {motivo ? 'Ver mi porqué' : nota ? `¿Por qué un ${nota}?` : '¿Por qué?'}
         </button>
         {completa ? (
-          <button key="ver" className="principal ver" onClick={onTerminar}>
+          <button key="ver" className="boton ver" onClick={onTerminar}>
             <Miniatura notas={notas} />
             Ver mi rueda
           </button>
         ) : (
-          <button key="siguiente" className="principal" onClick={() => ir(siguienteVacia(notas, sel))}>
+          <button key="siguiente" className="boton principal" onClick={() => ir(siguienteVacia(notas, sel))}>
             Siguiente
           </button>
         )}

@@ -2,6 +2,7 @@ import { App as Nativa } from '@capacitor/app'
 import { useCallback, useEffect, useState } from 'react'
 import { AREAS, type AreaId } from './data/areas'
 import { anotar, cerrar, elegirPaso, estaCompleta, nueva, puntuar, registroActual, registroAnterior, responderPaso, VACIO, type Datos } from './domain/valoracion'
+import { Borrar } from './pantallas/Borrar'
 import { Completa } from './pantallas/Completa'
 import { Evolucion } from './pantallas/Evolucion'
 import { Motivo } from './pantallas/Motivo'
@@ -20,7 +21,7 @@ export default function App() {
   const [sel, setSel] = useState(0)
   const [recorrida, setRecorrida] = useState<AreaId | null>(null)
   const { vista, abrir, volver, restaurar } = useVista()
-  const [dialogo, setDialogo] = useState<'pendientes' | 'motivo' | 'papel' | null>(null)
+  const [dialogo, setDialogo] = useState<'pendientes' | 'motivo' | 'papel' | 'borrar' | null>(null)
   const { exportar, aviso } = useExportar()
 
   useEffect(() => {
@@ -57,6 +58,19 @@ export default function App() {
   if (!datos) return null
   const registro = registroActual(datos)
 
+  const cerrarDialogo = () => setDialogo(null)
+  const borrado = dialogo === 'borrar' && (
+    <Borrar
+      onCerrar={cerrarDialogo}
+      onBorrar={() => {
+        cerrarDialogo()
+        setDatos(VACIO)
+        setSel(0)
+        volver()
+      }}
+    />
+  )
+
   const { historial } = datos
   const enEvolucion = vista === 'evolucion' || vista === 'recorrido'
   if (enEvolucion && historial.length > 1)
@@ -76,23 +90,22 @@ export default function App() {
 
   if ((vista === 'resultado' || enEvolucion) && registro)
     return (
-      <Resultado
-        registro={registro}
-        anterior={registroAnterior(datos)}
-        onPaso={(p) => cambiar((d) => elegirPaso(d, p))}
-        onEvolucion={() => abrir('evolucion')}
-        onVolver={volver}
-        onNueva={() => {
-          cambiar(nueva)
-          setSel(0)
-          volver()
-        }}
-        onBorrar={() => {
-          setDatos(VACIO)
-          setSel(0)
-          volver()
-        }}
-      />
+      <>
+        <Resultado
+          registro={registro}
+          anterior={registroAnterior(datos)}
+          onPaso={(p) => cambiar((d) => elegirPaso(d, p))}
+          onEvolucion={() => abrir('evolucion')}
+          onVolver={volver}
+          onNueva={() => {
+            cambiar(nueva)
+            setSel(0)
+            volver()
+          }}
+          onBorrar={() => setDialogo('borrar')}
+        />
+        {borrado}
+      </>
     )
 
   // La hoja sale con lo que haya en pantalla, aunque se haya corregido una rueda ya cerrada.
@@ -106,7 +119,6 @@ export default function App() {
       ),
     )
   }
-  const cerrarDialogo = () => setDialogo(null)
   const area = AREAS[sel]
   const modal =
     dialogo === 'pendientes' ? (
@@ -138,7 +150,7 @@ export default function App() {
     ) : null
 
   if (vista === 'completa')
-    return <Completa notas={datos.borrador} guardadas={historial.length} onEvolucion={() => abrir('evolucion')} onVolver={volver} onExportar={exportarBorrador} aviso={<>{aviso}{modal}</>} />
+    return <Completa notas={datos.borrador} guardadas={historial.length} onEvolucion={() => abrir('evolucion')} onVolver={volver} onExportar={exportarBorrador} onBorrar={() => setDialogo('borrar')} aviso={<>{aviso}{modal}{borrado}</>} />
   return (
     <Puntuar
       onCompleta={() => abrir('completa')}

@@ -262,3 +262,28 @@ it('sin dos ruedas cerradas, la rueda entera explica cuándo se podrán comparar
   await userEvent.click(screen.getByRole('button', { name: 'Volver a la rueda' }))
   expect(titulo()).toBe('Familia')
 })
+
+it('la pista del gesto acompaña a la rueda vacía y se va al deslizar el quesito', async () => {
+  render(<App />)
+  const zona = await screen.findByTestId('zona')
+  expect(screen.getByTestId('pista')).toBeInTheDocument()
+  // En jsdom la escena mide 0 y su centro es el origen; el quesito de delante queda por encima.
+  arrastrar(zona, 0, -100, 0, -60)
+  expect(screen.getByRole('slider')).not.toHaveAttribute('aria-valuetext', 'Sin puntuar')
+  await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }))
+  expect(titulo()).toBe('Amistad')
+  expect(screen.queryByTestId('pista')).toBeNull()
+})
+
+it('desde la rueda entera se pueden borrar los datos, con confirmación', async () => {
+  guardar(llena)
+  render(<App />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Ver la rueda completa' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Borrar mis datos' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+  expect(screen.getByRole('img')).toHaveAccessibleName(/Familia 5/)
+  await userEvent.click(screen.getByRole('button', { name: 'Borrar mis datos' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Sí, borrar' }))
+  expect(titulo()).toBe('Familia')
+  expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Sin puntuar')
+})

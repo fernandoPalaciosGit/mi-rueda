@@ -35,9 +35,9 @@ importers:
       '@expo-google-fonts/nunito':
         specifier: ^0.4.2
         version: 0.4.2
-      '@fontsource-variable/roboto-flex':
-        specifier: ^5.3.2
-        version: 5.3.2
+      '@fontsource-variable/nunito':
+        specifier: ^5.3.1
+        version: 5.3.1
       jspdf:
         specifier: ^4.2.1
         version: 4.2.1
@@ -163,8 +163,8 @@ packages:
   '@expo-google-fonts/nunito@0.4.2':
     resolution: {integrity: sha512-1KCWphw/I2ugqfs9iRHUCkPTnomNgGPtF4AvqVquoEKxr0EL+mcLNLgeixsslbaSFevRR6/KJAE3sc8g0VaY0Q==}
 
-  '@fontsource-variable/roboto-flex@5.3.2':
-    resolution: {integrity: sha512-hRQUzyHXn/zsy0O1Ibwt7iR1STmAars/CoIKvCmriz/MACxgygIbOVhlPPg/iE4WigEdXW0FIB4KE+mE8lb4sg==}
+  '@fontsource-variable/nunito@5.3.1':
+    resolution: {integrity: sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==}
 
   '@ionic/cli-framework-output@2.2.8':
     resolution: {integrity: sha512-TshtaFQsovB4NWRBydbNFawql6yul7d5bMiW1WYYf17hd99V6xdDdk3vtF51bw6sLkxON3bDQpWsnUc9/hVo3g==}
@@ -1532,7 +1532,7 @@ snapshots:
 
   '@expo-google-fonts/nunito@0.4.2': {}
 
-  '@fontsource-variable/roboto-flex@5.3.2': {}
+  '@fontsource-variable/nunito@5.3.1': {}
 
   '@ionic/cli-framework-output@2.2.8':
     dependencies:
