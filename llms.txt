@@ -1,0 +1,12 @@
+# Rueda de la vida
+
+> Ejercicio interactivo en español para puntuar ocho áreas de la vida del 1 al 10, ver la forma que dibujan y elegir un paso pequeño.
+
+Áreas: Familia, Amistad, Pareja y afecto, Trabajo, Deporte y salud, Ocio, Móvil y redes, Dinero. En todas, 1 es «nada» y 10 es «mucho», así que un número alto siempre es bueno.
+
+- [Abrir la rueda](https://rueda.estoyenello.app/): se puntúa deslizando el dedo; incluye una hoja en blanco para imprimir y, desde la segunda rueda, la comparación entre dos.
+- [Estoy en ello](https://estoyenello.app/): la portada, con la rueda de las emociones.
+
+Las notas se guardan solo en el dispositivo.
+
+Uso: gratis, en español, sin cuenta ni anuncios. No diagnostica ni sustituye a un profesional. En una urgencia en España, el 112.
