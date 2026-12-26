@@ -11,10 +11,15 @@
     <link rel="icon" href="./icono.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icono-180.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="robots" content="noindex" />
-    <meta name="description" content="Puntúa ocho áreas de tu vida y elige un paso." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://rueda.estoyenello.app/" />
+    <meta name="description" content="Puntúa ocho áreas, mira la forma que dibujan y elige un paso pequeño. Con hoja en blanco para imprimir." />
+    <!-- Nombre bajo el icono al añadirla a la pantalla de inicio: el título es más largo. -->
+    <meta name="apple-mobile-web-app-title" content="Rueda de la vida" />
     <!-- Vista previa al compartir: icono cuadrado y pequeño, con dirección absoluta. -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Estoy en ello" />
+    <meta property="og:locale" content="es_ES" />
     <meta property="og:title" content="Rueda de la vida" />
     <meta property="og:description" content="Puntúa ocho áreas de tu vida y elige un paso." />
     <meta property="og:url" content="https://rueda.estoyenello.app/" />
@@ -23,10 +28,62 @@
     <meta property="og:image:width" content="180" />
     <meta property="og:image:height" content="180" />
     <meta name="twitter:card" content="summary" />
-    <title>Rueda de la vida</title>
+    <title>Rueda de la vida online, gratis y sin registro</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://rueda.estoyenello.app/#web",
+            "name": "Rueda de la vida",
+            "url": "https://rueda.estoyenello.app/",
+            "inLanguage": "es",
+            "description": "Puntúa ocho áreas, mira la forma que dibujan y elige un paso pequeño. Con hoja en blanco para imprimir.",
+            "publisher": {
+              "@id": "https://estoyenello.app/#organizacion"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://estoyenello.app/#organizacion",
+            "name": "Estoy en ello",
+            "url": "https://estoyenello.app/",
+            "logo": "https://estoyenello.app/icono-180.png"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://rueda.estoyenello.app/#app",
+            "name": "Rueda de la vida",
+            "url": "https://rueda.estoyenello.app/",
+            "description": "Puntúa ocho áreas, mira la forma que dibujan y elige un paso pequeño. Con hoja en blanco para imprimir.",
+            "inLanguage": "es",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requiere JavaScript",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": 0,
+              "priceCurrency": "EUR"
+            },
+            "featureList": [
+              "Puntuar ocho áreas de la vida del 1 al 10",
+              "Comparar dos ruedas",
+              "Descargar una hoja en blanco para imprimir",
+              "Funciona sin conexión"
+            ],
+            "image": "https://rueda.estoyenello.app/icono-180.png",
+            "publisher": {
+              "@id": "https://estoyenello.app/#organizacion"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--entrada--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, runnerImport, type Plugin } from 'vite'
 
 /** Lista de archivos que el service worker guarda para funcionar sin conexión. */
 const precarga = (): Plugin => ({
@@ -14,9 +14,19 @@ const precarga = (): Plugin => ({
   },
 })
 
+/** Escribe texto real en el HTML al compilar: muchos robots no ejecutan JavaScript. */
+const entrada = (): Plugin => ({
+  name: 'entrada',
+  apply: 'build',
+  async transformIndexHtml(html) {
+    const { module } = await runnerImport<{ html: string }>('./src/prerender.tsx', { configFile: false, logLevel: 'error' })
+    return html.replace('<!--entrada-->', () => module.html)
+  },
+})
+
 export default defineConfig({
   base: './',
-  plugins: [react(), precarga()],
+  plugins: [react(), precarga(), entrada()],
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

@@ -42,6 +42,10 @@ No hay cuentas, servidor ni analítica. Las respuestas se guardan en el almacena
 
 La misma compilación (`pnpm build`) sirve como web estática en cualquier ruta. Es instalable desde el navegador y funciona sin conexión (`public/sw.js`). Cada subida a `main` la publica Cloudflare en https://rueda.estoyenello.app (`wrangler.jsonc`). La dirección anterior, https://fernandopalaciosgit.github.io/mi-rueda/, sigue activa a través de la rama `gh-pages`.
 
+## Buscadores y asistentes de IA
+
+Al compilar, `src/prerender.tsx` escribe `src/Entrada.tsx` en el HTML, porque muchos robots no ejecutan JavaScript. Título, descripción y datos estructurados están en `index.html`; los permisos, en `public/robots.txt`; las páginas, en `public/sitemap.xml`; el resumen para asistentes, en `public/llms.txt`.
+
 ## Antes de publicar
 
 - Confirmar nombre y `appId` (`app.mirueda`): el identificador no se puede cambiar después.

@@ -193,3 +193,8 @@ fieldset input[type='radio'] { width: 20px; height: 20px; margin: 0; flex: none;
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important; }
 }
+
+/* Texto del HTML inicial (Entrada.tsx). Espera un poco: si la app carga rápido, no llega a verse. */
+.entrada { max-width: 620px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top)) 24px 40px; display: grid; gap: 18px; animation: entrar 0.3s 0.8s backwards; }
+.entrada ul { padding-left: 20px; display: grid; gap: 8px; }
+@keyframes entrar { from { opacity: 0; } }
