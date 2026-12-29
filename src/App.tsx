@@ -1,5 +1,7 @@
 import { App as Nativa } from '@capacitor/app'
 import { useCallback, useEffect, useState } from 'react'
+import { Pegatina } from './compartir/Pegatina'
+import { QR } from './compartir/qr'
 import { AREAS, type AreaId } from './data/areas'
 import { anotar, cerrar, elegirPaso, estaCompleta, nueva, puntuar, registroActual, registroAnterior, responderPaso, VACIO, type Datos } from './domain/valoracion'
 import { Borrar } from './pantallas/Borrar'
@@ -14,7 +16,11 @@ import { Papel } from './pantallas/Papel'
 import { useExportar } from './pantallas/useExportar'
 import { useVista } from './pantallas/useVista'
 import { almacen } from './servicios/almacen'
+import { enviarApp } from './servicios/enviarApp'
 import { exportarRueda } from './servicios/exportar'
+
+const APP = { title: 'Rueda de la vida', text: 'Puntúa ocho áreas de tu vida y elige un paso.', url: 'https://rueda.estoyenello.app/' }
+const COLORES = AREAS.map((a) => a.tonos[2])
 
 export default function App() {
   const [datos, setDatos] = useState<Datos | null>(null)
@@ -146,6 +152,7 @@ export default function App() {
   if (vista === 'completa')
     return <Completa notas={datos.borrador} guardadas={historial.length} onEvolucion={() => abrir('evolucion')} onVolver={volver} onExportar={exportarBorrador} onBorrar={() => setDialogo('borrar')} aviso={<>{aviso}{modal}{borrado}</>} />
   return (
+    <Pegatina visible={!dialogo} app={APP} qr={QR} tinta="#1d1b20" colores={COLORES} mandar={enviarApp}>
     <Puntuar
       onCompleta={() => abrir('completa')}
       onPapel={() => setDialogo('papel')}
@@ -169,5 +176,6 @@ export default function App() {
         abrir('resultado')
       }}
     />
+    </Pegatina>
   )
 }

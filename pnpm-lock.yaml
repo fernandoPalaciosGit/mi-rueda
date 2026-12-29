@@ -75,6 +75,9 @@ importers:
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0
+      jsqr:
+        specifier: ^1.4.0
+        version: 1.4.0
       oxlint:
         specifier: ^1.99.0
         version: 1.99.0
@@ -933,6 +936,9 @@ packages:
 
   jspdf@4.2.1:
     resolution: {integrity: sha512-YyAXyvnmjTbR4bHQRLzex3CuINCDlQnBqoSYyjJwTP2x9jDLuKDzy7aKUl0hgx3uhcl7xzg32agn5vlie6HIlQ==}
+
+  jsqr@1.4.0:
+    resolution: {integrity: sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==}
 
   kleur@3.0.3:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
@@ -2151,6 +2157,8 @@ snapshots:
       core-js: 3.52.0
       dompurify: 3.5.2
       html2canvas: 1.4.1
+
+  jsqr@1.4.0: {}
 
   kleur@3.0.3: {}
 

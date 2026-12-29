@@ -34,6 +34,10 @@ Las reglas están en `src/rueda/gesto.ts` como funciones puras.
 - «Siguiente» vive fuera de la zona táctil de la rueda, así que no comparten eventos.
 - La vibración crece en intensidad y duración con la nota (`src/servicios/vibracion.ts`).
 
+## Compartir la app
+
+`src/compartir/` es la pegatina de la esquina, que se despega y enseña el QR. Es la misma que en parada, pobles, barris y com-estam: un arreglo hay que llevarlo a todas. De cada app son solo `qr.ts`, los textos y los colores. El icono de arriba a la derecha es otra cosa: exporta tu rueda.
+
 ## Privacidad
 
 No hay cuentas, servidor ni analítica. Las respuestas se guardan en el almacenamiento de la app. En Android quedan fuera de la copia de seguridad del sistema; en iOS pueden ir en la copia del dispositivo que haga cada persona.
