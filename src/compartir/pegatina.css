@@ -1,0 +1,18 @@
+/* La app es una pegatina con la esquina gastada: debajo está el código para compartirla. */
+.cp { height: 100%; isolation: isolate }
+.cp-pagina { position: relative; z-index: 1; height: 100% }
+.cp-debajo { position: fixed; inset: 0; box-sizing: border-box; background: #f9eed8; color: var(--cp-tinta); padding: calc(64px + env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 18px; line-height: 1.4; touch-action: none; user-select: none; -webkit-user-select: none }
+.cp-debajo :is(h2, p) { margin: 0; color: inherit; font-size: inherit }
+.cp-debajo h2 { font-size: 36px; font-weight: 600; line-height: 1.15 }
+.cp-debajo h2:focus { outline: 0 }
+.cp-cerrar { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top)); width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: inherit; background: color-mix(in srgb, currentColor 10%, transparent) }
+.cp-codigo { width: min(76vw, 44vh, 360px); aspect-ratio: 1 }
+.cp-debajo .cp-direccion { font-weight: 600 }
+.cp-enviar { width: 100%; max-width: 320px; min-height: 60px; margin-top: 14px; padding: 10px 20px; border: 0; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 10px; font: inherit; font-size: 20px; font-weight: 600; line-height: 1.15; cursor: pointer; color: #fff; background: var(--cp-tinta); transition: transform .15s }
+.cp-enviar:active { transform: scale(.97) }
+.cp-debajo .cp-aviso { min-height: 1.4em }
+.cp-solapa { position: fixed; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none }
+.cp-asa { position: fixed; z-index: 3; right: 0; bottom: 0; width: 54px; height: 50px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; -webkit-touch-callout: none }
+.cp-asa:active { cursor: grabbing }
+.cp-asa.cp-abierta { inset: 0 auto auto 0; width: 60%; height: max(96px, 15%) }
+@media (prefers-reduced-motion: reduce) { .cp-enviar { transition: none } }
